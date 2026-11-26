@@ -4,7 +4,7 @@ import ExperienceListItem from "../card/ExperienceListItem.astro";
 import ListWrapper from "../wrapper/ListWrapper.astro";
 
 const experience = await getCollection("experience");
-const hasMore = experience.length > 4;
+const hasMore = experience.length > 3;
 ---
 
 <section id="experience">
@@ -18,11 +18,10 @@ const hasMore = experience.length > 4;
 		{
 			experience.map((item) => (
 				<ExperienceListItem
+					roles={item.data.roles}
 					name={item.data.name}
-					years={item.data.years}
-					position={item.data.position}
+					timeline={item.data.timeline}
 					image={item.data.image}
-					description={item.data.description}
 					link={item.data.link}
 				/>
 			))

@@ -29,21 +29,36 @@ export const parseLatexBold = (text: string): string => {
 };
 
 export const buildExperienceLatex = (blocks: ResumeBlock[]): string => {
-	return blocks
-		.filter((block) => block.selected)
-		.map((block) => {
-			const activeLines = block.lines.filter((l) => l.selected);
-			const items = activeLines.length > 0
-				? `\\resumeItemListStart\n${activeLines
-						.map((item) => `\t\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`)
-						.join("\n")}\n\\resumeItemListEnd`
-				: "";
+	const selectedBlocks = blocks.filter((block) => block.selected);
 
-			return `\\resumeSubheading{${latexEscape(block.title)}}{${latexEscape(
-				block.subtitle ?? ""
-			)}}{${latexEscape(block.location ?? "")}}{${latexEscape(
-				block.period ?? ""
-			)}}\n${items}`;
+	// Group by company name (block.title), preserving order of first appearance
+	const companyMap = new Map<string, ResumeBlock[]>();
+	selectedBlocks.forEach((block) => {
+		if (!companyMap.has(block.title)) companyMap.set(block.title, []);
+		companyMap.get(block.title)!.push(block);
+	});
+
+	return Array.from(companyMap.entries())
+		.map(([company, compBlocks]) => {
+			// Use location from the most recent (first) entry in the group
+			const location = latexEscape(compBlocks[0].location ?? "");
+
+			const roles = compBlocks
+				.map((block) => {
+					const activeLines = block.lines.filter((l) => l.selected);
+					const items =
+						activeLines.length > 0
+							? `\\resumeItemListStart\n${activeLines
+									.map((item) => `\t\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`)
+									.join("\n")}\n\\resumeItemListEnd`
+							: "";
+
+					return `\\resumeRoleSubheading{${latexEscape(block.subtitle ?? "")}}{${latexEscape(block.period ?? "")}}\n${items}`;
+				})
+				.filter(Boolean)
+				.join("\n\n");
+
+			return `\\resumeCompanyHeading{${latexEscape(company)}}{${location}}\n${roles}`;
 		})
 		.filter(Boolean)
 		.join("\n\n");

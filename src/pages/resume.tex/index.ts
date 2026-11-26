@@ -39,14 +39,23 @@ const buildExperience = () => {
 	return experience
 		.map((exp) => {
 			const data = exp.data;
-			return `\\resumeSubheading{${latexEscape(data.name)}}{${latexEscape(
-				data.position
-			)}}{${latexEscape(data.location)}}{${latexEscape(data.years)}}
-			\\resumeItemListStart
-				${data.description
-					.map((item: string) => `\\resumeItem{${parseLatexBold(latexEscape(item))}}`)
-					.join("\n")}
-			\\resumeItemListEnd`;
+			const locationAndDates = data.timeline
+				? `${latexEscape(data.location)} $|$ ${latexEscape(data.timeline)}`
+				: latexEscape(data.location);
+
+			const roles = data.roles
+				.map((role) => {
+					const bullets = role.description
+						.map((item: string) => `\t\t\t\\resumeItem{${parseLatexBold(latexEscape(item))}}`)
+						.join("\n");
+					return `\\resumeRoleSubheading{${latexEscape(role.position)}}{${latexEscape(role.years)}}
+\t\t\\resumeItemListStart
+${bullets}
+\t\t\\resumeItemListEnd`;
+				})
+				.join("\n\n");
+
+			return `\\resumeCompanyHeading{${latexEscape(data.name)}}{${locationAndDates}}\n\t\t${roles}`;
 		})
 		.join("\n\n");
 };

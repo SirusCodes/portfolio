@@ -18,19 +18,24 @@ const experience = defineCollection({
 	schema: z.object({
 		id: z.number(),
 		name: z.string(),
-		years: z.string(),
 		location: z.string(),
-		position: z.string(),
 		image: z.object({
 			src: z.string(),
 			alt: z.string()
 		}),
-		description: z.array(z.string()),
 		link: z.object({
 			href: z.string().url(),
 			text: z.string()
 		}),
-		inResume: z.boolean().optional().default(false)
+		inResume: z.boolean().optional().default(false),
+		roles: z.array(
+			z.object({
+				position: z.string(),
+				years: z.string(),
+				description: z.array(z.string())
+			})
+		),
+		timeline: z.string().optional()
 	})
 });
 

@@ -40,12 +40,15 @@ export interface RawCollectionData {
 	experience: Array<{
 		id: number;
 		name: string;
-		years: string;
 		location: string;
-		position: string;
-		description: string[];
+		image: { src: string; alt: string };
 		link: { href: string; text: string };
 		inResume?: boolean;
+		roles: Array<{
+			position: string;
+			years: string;
+			description: string[];
+		}>;
 	}>;
 	projects: Array<{
 		id: number;

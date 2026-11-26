@@ -22,22 +22,24 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 }) => {
 	// Build default initial sections from raw collections
 	const buildInitialSections = (): ResumeSection[] => {
-		const expBlocks: ResumeBlock[] = (collections.experience || []).map((exp, idx) => ({
-			id: `exp-${exp.id ?? idx}`,
-			type: "experience",
-			title: exp.name,
-			subtitle: exp.position,
-			location: exp.location,
-			period: exp.years,
-			selected: exp.inResume ?? true,
-			lines: (exp.description || []).map((desc, dIdx) => ({
-				id: `exp-${exp.id ?? idx}-line-${dIdx}`,
-				text: desc,
-				originalText: desc,
-				selected: true
-			})),
-			links: exp.link ? [exp.link] : []
-		}));
+		const expBlocks: ResumeBlock[] = (collections.experience || []).flatMap((exp, idx) =>
+			(exp.roles || []).map((role, rIdx) => ({
+				id: `exp-${exp.id ?? idx}-role-${rIdx}`,
+				type: "experience" as const,
+				title: exp.name,
+				subtitle: role.position,
+				location: exp.location,
+				period: role.years,
+				selected: exp.inResume ?? true,
+				lines: (role.description || []).map((desc, dIdx) => ({
+					id: `exp-${exp.id ?? idx}-role-${rIdx}-line-${dIdx}`,
+					text: desc,
+					originalText: desc,
+					selected: true
+				})),
+				links: exp.link ? [exp.link] : []
+			}))
+		);
 
 		const projBlocks: ResumeBlock[] = (collections.projects || []).map((proj, idx) => ({
 			id: `proj-${proj.id ?? idx}`,

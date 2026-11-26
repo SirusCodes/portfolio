@@ -1,97 +1,83 @@
 - name: UBS
   inResume: true
-  years: Feb 2026 – Present
+  timeline: Aug 2023 – Present
   location: Pune, Maharashtra
-  position: Software Development Engineer 2
   image:
       src: images/ubs-logo.webp
       alt: UBS
-  description:
-      - Building an **Agentic AI workflow** for test generation using **Playwright MCP** to reduce manual testing effort by analysing GitLab merge request, issue and existing codebase.
-      - Led a cloud infrastruture optimization initiative, identifying utilization gaps and driving an **Azure App Services to AKS migration** projected to reduce compute cost from **$20K to $6K/month (70% reduction)**; built a **k6-based load-testing framework** to validate capacity and stability..
-      - Drove the end-to-end development of an asset and subscription management workflow, delivering over **$2M in realized savings**.
-      - Building a **LangChain-powered Agentic chatbot** for automated employee support and ticket reduction.
-      - Developed a user feedback mechanism with **LLM-based filtering, summarization, and report generation**.
   link:
       href: https://ubs.com
       text: ubs.com
-
-- name: UBS
-  inResume: true
-  years: Aug 2023 – Feb 2026
-  location: Pune, Maharashtra
-  position: Software Development Engineer
-  image:
-      src: images/ubs-logo.webp
-      alt: UBS
-  description:
-      - Awarded the **Engineering Excellence Award** for contributions to our suite of applications
-      - Working on **micro-frontend architecture** using React.js and Angular
-      - Migrated our frontend applications from on-premises servers to **cloud**
-      - Improved application's **Time to Interactivity by 30%**, by implementing code splitting and reducing bundle size
-      - Runner up for UBS Global hackathon'25 on building a fast and light design library and MCP server
-  link:
-      href: https://ubs.com
-      text: ubs.com
-
-- name: UBS
-  inResume: true
-  years: Apr 2022 – Jun 2022
-  location: Remote
-  position: Summer Intern
-  image:
-      src: images/ubs-logo.webp
-      alt: UBS
-  description:
-      - Developed an **Observability stack** to monitor and analyze logs of our applications
-      - Reduced crash recovery and diagnostic time from over 2 hours to **under 3 minutes** (over 40x reduction)
-  link:
-      href: https://ubs.com
-      text: ubs.com
+  roles:
+      - position: Software Development Engineer 2
+        years: Feb 2026 – Present
+        description:
+            - Building an **Agentic AI workflow** for test generation using **Playwright MCP** to reduce manual testing effort by analysing GitLab merge request, issue and existing codebase.
+            - Led a cloud infrastruture optimization initiative, identifying utilization gaps and driving an **Azure App Services to AKS migration** projected to reduce compute cost from **$20K to $6K/month (70% reduction)**; built a **k6-based load-testing framework** to validate capacity and stability.
+            - Drove the end-to-end development of an asset and subscription management workflow, delivering over **$2M in realized savings**.
+            - Building a **LangChain-powered Agentic chatbot** for automated employee support and ticket reduction.
+            - Developed a user feedback mechanism with **LLM-based filtering, summarization, and report generation**.
+      - position: Software Development Engineer
+        years: Aug 2023 – Feb 2026
+        description:
+            - Awarded the **Engineering Excellence Award** for contributions to our suite of applications
+            - Working on **micro-frontend architecture** using React.js and Angular
+            - Migrated our frontend applications from on-premises servers to **cloud**
+            - Improved application's **Time to Interactivity by 30%**, by implementing code splitting and reducing bundle size
+            - Runner up for UBS Global hackathon'25 on building a fast and light design library and MCP server
+      - position: Summer Intern
+        years: Apr 2022 – Jun 2022
+        description:
+            - Developed an **Observability stack** to monitor and analyze logs of our applications
+            - Reduced crash recovery and diagnostic time from over 2 hours to **under 3 minutes** (over 40x reduction)
 
 - name: Stratzy
   inResume: true
-  years: Mar 2023 – Jul 2023
+  timeline: Mar 2023 – Jul 2023
   location: Thane, Maharashtra
-  position: Fullstack Developer Intern
   image:
       src: images/stratzy-logo.png
       alt: Stratzy Logo
-  description:
-      - Reduced crash rate by **50%** using Firebase Crash Analytics to identify and fix crashes
-      - Spearheaded major refactoring in the codebase to reduce **5000+ compiler warnings to 500**
-      - Built multi-theme support for different tiers of users
-      - Owned the implementation of the feature for investors to **diversify their investments** in low and high risk securities
   link:
       href: https://stratzy.in/
       text: stratzy.in
+  roles:
+      - position: Fullstack Developer Intern
+        years: Mar 2023 – Jul 2023
+        description:
+            - Reduced crash rate by **50%** using Firebase Crash Analytics to identify and fix crashes
+            - Spearheaded major refactoring in the codebase to reduce **5000+ compiler warnings to 500**
+            - Built multi-theme support for different tiers of users
+            - Owned the implementation of the feature for investors to **diversify their investments** in low and high risk securities
 
 - name: Posha
-  years: Jul 2021 – Feb 2022
   location: Remote
-  position: Flutter Developer Intern
   image:
       src: images/posha-logo.png
       alt: Posha
-  description:
-      - Developed a Flutter app for mobile and the **embedded screen** on Julia– Posha’s cutting-edge cooking **robot**
-      - Worked with **GraphQL** for hydrating data and implemented a **caching layer** improving data loading times
-      - Utilized **Box2D Physics Engine** to build a gamified user on-boarding
   link:
       href: https://www.posha.com/
       text: posha.com
+  roles:
+      - position: Flutter Developer Intern
+        years: Jul 2021 – Feb 2022
+        description:
+            - Developed a Flutter app for mobile and the **embedded screen** on Julia– Posha's cutting-edge cooking **robot**
+            - Worked with **GraphQL** for hydrating data and implemented a **caching layer** improving data loading times
+            - Utilized **Box2D Physics Engine** to build a gamified user on-boarding
 
 - name: Bombay Teacher's Training College (BTTC)
-  years: July 2020 - August 2020
   location: Mumbai, Maharashtra
-  position: Android Developer Intern
   image:
       src: images/bttc-logo.webp
       alt: Bombay Teacher's Training College
-  description:
-      - Developed an App for BTTC to help them communicate with students
-      - Lead a team of four Android Developers
-      - Worked on an Android Project with Firebase
   link:
       href: https://bttc.edu/
       text: bttc.edu
+  roles:
+      - position: Android Developer Intern
+        years: July 2020 - August 2020
+        description:
+            - Developed an App for BTTC to help them communicate with students
+            - Lead a team of four Android Developers
+            - Worked on an Android Project with Firebase
