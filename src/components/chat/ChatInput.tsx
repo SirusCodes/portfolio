@@ -40,6 +40,9 @@ export const ChatInput: FunctionalComponent<ChatInputProps> = ({
 	const handleKeyDown = (event: JSX.TargetedKeyboardEvent<HTMLTextAreaElement>) => {
 		if (event.key === "Enter" && !event.shiftKey) {
 			event.preventDefault();
+			if (event.isComposing || event.keyCode === 229) {
+				return;
+			}
 			const trimmed = inputValue.trim();
 			if (trimmed && !disabled) {
 				onSend(trimmed);
@@ -54,6 +57,7 @@ export const ChatInput: FunctionalComponent<ChatInputProps> = ({
 				<textarea
 					class="chat-input"
 					rows={1}
+					aria-label="Message"
 					placeholder={placeholder}
 					value={inputValue}
 					onInput={(event) =>

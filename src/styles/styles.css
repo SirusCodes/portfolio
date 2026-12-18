@@ -5,6 +5,8 @@
 }
 
 :root {
+    color-scheme: dark;
+    interpolate-size: allow-keywords;
     --accent-color: #88d3ff;
     --material-black: #121212;
     --material-white: #ffffff;
@@ -34,21 +36,34 @@ h1 {
 
 /* Scroll bar */
 
-body::-webkit-scrollbar {
-    width: 0.7em;
+body {
+    --scrollbar-thumb: var(--shape-color);
+    --scrollbar-track: transparent;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    scrollbar-width: thin;
 }
 
-body::-webkit-scrollbar-track {
-    background-color: transparent;
-}
+@supports not (scrollbar-color: auto) {
+    body {
+        scrollbar-width: auto;
+    }
 
-body::-webkit-scrollbar-thumb {
-    background-color: var(--shape-color);
-    border-radius: 20px;
-}
+    body::-webkit-scrollbar {
+        width: 0.7em;
+    }
 
-body::-webkit-scrollbar-thumb:hover {
-    background-color: #757575;
+    body::-webkit-scrollbar-track {
+        background-color: var(--scrollbar-track);
+    }
+
+    body::-webkit-scrollbar-thumb {
+        background-color: var(--scrollbar-thumb);
+        border-radius: 20px;
+    }
+
+    body::-webkit-scrollbar-thumb:hover {
+        background-color: #757575;
+    }
 }
 
 /* Main CSS */
@@ -74,7 +89,7 @@ a:hover {
     margin-left: 72px;
     margin-right: 72px;
     /* Split sidebars width */
-    padding: 0_40px;
+    padding: 0 40px;
     max-width: 100%;
     overflow-x: hidden;
 }

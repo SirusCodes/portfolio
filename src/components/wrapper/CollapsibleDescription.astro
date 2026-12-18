@@ -23,6 +23,7 @@ const { id, description } = Astro.props;
 		class="desc-toggle"
 		data-desc-target={id}
 		aria-label="Toggle description"
+		aria-expanded="false"
 		style="display:none"
 	>
 		Read more <i class="fas fa-chevron-down toggle-icon"></i>
@@ -37,7 +38,8 @@ const { id, description } = Astro.props;
 	.desc-wrapper {
 		position: relative;
 		overflow: hidden;
-		transition: max-height 0.4s ease;
+		block-size: auto;
+		transition: block-size 0.4s ease;
 	}
 
 	.desc-wrapper.is-overflowing::after {
@@ -54,7 +56,26 @@ const { id, description } = Astro.props;
 	}
 
 	.desc-wrapper.is-overflowing.collapsed {
-		max-height: 6em;
+		block-size: 6em;
+	}
+
+	@supports not (interpolate-size: allow-keywords) {
+		.desc-wrapper {
+			transition: max-height 0.4s ease;
+		}
+
+		.desc-wrapper.is-overflowing.collapsed {
+			block-size: auto;
+			max-height: 6em;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.desc-wrapper,
+		.desc-wrapper.is-overflowing::after,
+		.toggle-icon {
+			transition: none;
+		}
 	}
 
 	.desc-wrapper.is-overflowing.collapsed::after {
@@ -126,11 +147,19 @@ const { id, description } = Astro.props;
 						toggleCard(id);
 					});
 
+					const supportsInterpolateSize = CSS.supports(
+						"interpolate-size",
+						"allow-keywords"
+					);
+
 					$cardStates.subscribe((states) => {
 						const expanded = states[id] || false;
+						btn.setAttribute("aria-expanded", String(expanded));
 						if (expanded) {
 							wrapper.classList.remove("collapsed");
-							wrapper.style.maxHeight = ul.scrollHeight + "px";
+							if (!supportsInterpolateSize) {
+								wrapper.style.maxHeight = ul.scrollHeight + "px";
+							}
 							btn.firstChild!.textContent = "Show less ";
 							const icon = btn.querySelector(
 								".toggle-icon"
@@ -138,7 +167,9 @@ const { id, description } = Astro.props;
 							if (icon) icon.style.transform = "rotate(180deg)";
 						} else {
 							wrapper.classList.add("collapsed");
-							wrapper.style.maxHeight = "";
+							if (!supportsInterpolateSize) {
+								wrapper.style.maxHeight = "";
+							}
 							btn.firstChild!.textContent = "Read more ";
 							const icon = btn.querySelector(
 								".toggle-icon"
