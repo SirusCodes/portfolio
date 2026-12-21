@@ -1,7 +1,24 @@
 ---
 import "../styles/styles.css";
 
-const site = Astro.site!.href;
+interface Props {
+	title?: string;
+	description?: string;
+	ogImage?: string;
+	ogType?: string;
+	ogUrl?: string;
+	keywords?: string;
+}
+
+const site = Astro.site!.href.replace(/\/$/, "");
+const {
+	title = "Darshan Rander",
+	description = "I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies",
+	ogImage = `${site}/images/og-general.png`,
+	ogType = "website",
+	ogUrl = Astro.url.href,
+	keywords = "darshan rander, darshan, backend, speaker, Go, React, Angular, otc, our tech community"
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -10,42 +27,27 @@ const site = Astro.site!.href;
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
-		<meta
-			name="description"
-			content="I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies"
-		/>
+		<meta name="description" content={description} />
 
 		<!-- Twitter meta -->
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Darshan Rander (@SirusTweets)" />
+		<meta name="twitter:title" content={title} />
 		<meta name="twitter:site" content="@SirusTweets" />
 		<meta name="twitter:creator" content="@SirusTweets" />
-		<meta
-			name="twitter:description"
-			content="I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies"
-		/>
-		<meta
-			property="twitter:image"
-			content={`${site}/images/og-twitter.png`}
-		/>
+		<meta name="twitter:description" content={description} />
+		<meta property="twitter:image" content={ogImage} />
 
 		<!-- Facebook meta -->
-		<meta
-			name="keywords"
-			content="darshan rander, darshan, backend, speaker, Go, React, Angular, otc, our tech community"
-		/>
+		<meta name="keywords" content={keywords} />
 		<meta name="author" content="Darshan Rander" />
 		<meta property="og:site_name" content="Darshan Rander" />
-		<meta property="og:title" content="Darshan Rander" />
-		<meta property="og:type" content="website" />
-		<meta
-			property="og:description"
-			content="I'm a Software engineer who enjoys solving problems."
-		/>
-		<meta property="og:url" content={site} />
-		<meta property="og:image" content={`${site}/images/og-general.png`} />
+		<meta property="og:title" content={title} />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={ogUrl} />
+		<meta property="og:image" content={ogImage} />
 
-		<title>Darshan Rander</title>
+		<title>{title}</title>
 
 		<!-- Favicon -->
 		<link

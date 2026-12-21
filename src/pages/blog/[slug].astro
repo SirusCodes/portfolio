@@ -1,0 +1,292 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import BlogHeader from "../../components/blog/BlogHeader.astro";
+import ImageLightbox from "../../components/ImageLightbox.astro";
+import {
+	formatBlogDate,
+	getPostCategory,
+	getPostSlug,
+	getPostUrl,
+	getPublishedPosts,
+	getReadingStats
+} from "../../lib/blog";
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	return posts.map((post, index) => ({
+		params: { slug: getPostSlug(post) },
+		props: {
+			post,
+			prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+			nextPost: index > 0 ? posts[index - 1] : null
+		}
+	}));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+
+const category = getPostCategory(post);
+const { wordCount, readingTimeMinutes } = getReadingStats(post.body);
+const summary = post.data.summary || post.data.description || "";
+const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
+
+const hasMermaid = (post.body ?? "").includes("```mermaid");
+const hasTweet = (post.body ?? "").includes("twitter-tweet");
+
+const site = Astro.site!.href.replace(/\/$/, "");
+const ogImage = post.data.cover?.image
+	? `${site}${post.data.cover.image.src}`
+	: undefined;
+const editUrl = `https://github.com/SirusCodes/blog/tree/main/content/posts/${category}/${getPostSlug(post)}/index.md`;
+---
+
+<BlogLayout
+	title={`${post.data.title} | Darshan's Blog`}
+	description={summary}
+	ogImage={ogImage}
+	ogType="article"
+	ogUrl={`${site}${getPostUrl(post)}`}
+	keywords={(post.data.tags ?? []).join(", ")}
+>
+	<BlogHeader />
+
+	<nav class="blog-breadcrumbs" aria-label="Breadcrumb">
+		<a href="/blog">Blog</a>
+		<span>/</span>
+		<span>{post.data.title}</span>
+	</nav>
+
+	<article>
+			<header class="blog-post-header">
+				<h1 class="blog-post-title">{post.data.title}</h1>
+				{summary && <p class="blog-post-summary">{summary}</p>}
+				<div class="blog-post-meta">
+					<span>{formatBlogDate(post.data.date)}</span>
+					<span>·</span>
+					<span>{readingTimeMinutes} min read</span>
+					<span>·</span>
+					<span>{wordCount} words</span>
+					<span>·</span>
+					<span>Darshan Rander</span>
+				</div>
+			</header>
+
+			{
+				post.data.cover?.image && (
+					<Image
+						class="blog-post-cover"
+						src={post.data.cover.image}
+						alt={post.data.cover.alt || post.data.title}
+						width={1200}
+						data-lightbox
+					/>
+				)
+			}
+
+			{
+				tocHeadings.length > 0 && (
+					<details class="blog-toc">
+						<summary>Table of Contents</summary>
+						<ul>
+							{tocHeadings.map((h) => (
+								<li style={`margin-left: ${(h.depth - 1) * 14}px;`}>
+									<a href={`#${h.slug}`}>{h.text}</a>
+								</li>
+							))}
+						</ul>
+					</details>
+				)
+			}
+
+			<div class="blog-prose" id="blog-prose">
+				<Content />
+			</div>
+
+			<footer class="blog-post-footer">
+				<div class="blog-post-actions">
+					<a
+						class="blog-tag-chip"
+						href={editUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						Suggest Changes on GitHub
+					</a>
+					<button
+						id="scroll-top-btn"
+						class="blog-filter-btn"
+						type="button"
+					>
+						↑ Back to top
+					</button>
+				</div>
+
+				{
+					(prevPost || nextPost) && (
+						<nav class="blog-prev-next" aria-label="Post navigation">
+							{prevPost ? (
+								<a class="blog-nav-card" href={getPostUrl(prevPost)}>
+									<span>← Older</span>
+									<strong>{prevPost.data.title}</strong>
+								</a>
+							) : (
+								<div />
+							)}
+							{nextPost && (
+								<a
+									class="blog-nav-card"
+									href={getPostUrl(nextPost)}
+									style="text-align: right;"
+								>
+									<span>Newer →</span>
+									<strong>{nextPost.data.title}</strong>
+								</a>
+							)}
+						</nav>
+					)
+				}
+			</footer>
+		</article>
+
+	<ImageLightbox />
+</BlogLayout>
+
+<script>
+	import { openLightbox } from "../../store/uiStore";
+
+	const prose = document.getElementById("blog-prose");
+	if (prose) {
+		// External links open in new tab
+		prose.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
+			const href = a.getAttribute("href") ?? "";
+			if (href.startsWith("http") || href.startsWith("//")) {
+				a.setAttribute("target", "_blank");
+				a.setAttribute("rel", "noopener noreferrer");
+			}
+		});
+
+		// Add copy button to code blocks (skip mermaid)
+		prose.querySelectorAll<HTMLPreElement>("pre").forEach((pre) => {
+			if (
+				pre.classList.contains("mermaid") ||
+				pre.dataset.language === "mermaid"
+			) {
+				return;
+			}
+
+			const wrapper = document.createElement("div");
+			wrapper.className = "code-block-wrapper";
+			pre.parentNode?.insertBefore(wrapper, pre);
+			wrapper.appendChild(pre);
+
+			const btn = document.createElement("button");
+			btn.type = "button";
+			btn.className = "code-copy-btn";
+			btn.textContent = "Copy";
+			btn.addEventListener("click", async () => {
+				const code = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+				try {
+					await navigator.clipboard.writeText(code);
+					btn.textContent = "Copied!";
+				} catch {
+					btn.textContent = "Failed";
+				}
+				setTimeout(() => {
+					btn.textContent = "Copy";
+				}, 1800);
+			});
+			wrapper.appendChild(btn);
+		});
+
+		// Wire up images to lightbox (unless wrapped in an external link)
+		prose.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+			if (img.closest("a")) return;
+			img.addEventListener("click", () => {
+				openLightbox(img.src, img.alt);
+			});
+		});
+	}
+
+	// Cover image lightbox
+	document
+		.querySelectorAll<HTMLImageElement>("img[data-lightbox]")
+		.forEach((img) => {
+			img.addEventListener("click", () => {
+				openLightbox(img.src, img.alt);
+			});
+		});
+
+	document.getElementById("scroll-top-btn")?.addEventListener("click", () => {
+		window.scrollTo({ top: 0, behavior: "smooth" });
+	});
+</script>
+
+{
+	hasMermaid && (
+		<script type="module" is:inline>
+			try {
+				const { default: mermaid } = await import(
+					"https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
+				);
+
+				document
+					.querySelectorAll('#blog-prose pre[data-language="mermaid"]')
+					.forEach((pre) => {
+						const code =
+							pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+						const target = document.createElement("pre");
+						target.className = "mermaid";
+						target.textContent = code;
+						pre.replaceWith(target);
+					});
+
+				const diagrams = document.querySelectorAll("#blog-prose .mermaid");
+				if (diagrams.length > 0) {
+					mermaid.initialize({ startOnLoad: false, theme: "dark" });
+					await mermaid.run({ nodes: diagrams });
+				}
+			} catch (err) {
+				console.warn("Mermaid diagrams failed to load:", err);
+			}
+		</script>
+	)
+}
+
+{
+	hasTweet && (
+		<script is:inline>
+			(function () {
+				const container = document.getElementById("blog-prose");
+				if (!container) return;
+
+				const loadWidgets = () => {
+					if (window.twttr?.widgets?.load) {
+						window.twttr.widgets.load(container);
+					}
+				};
+
+				if (window.twttr?.widgets?.load) {
+					loadWidgets();
+					return;
+				}
+
+				const existing = document.getElementById("x-widgets-js");
+				if (existing) {
+					existing.addEventListener("load", loadWidgets, { once: true });
+					return;
+				}
+
+				const script = document.createElement("script");
+				script.id = "x-widgets-js";
+				script.async = true;
+				script.charset = "utf-8";
+				script.src = "https://platform.twitter.com/widgets.js";
+				script.addEventListener("load", loadWidgets, { once: true });
+				document.body.appendChild(script);
+			})();
+		</script>
+	)
+}

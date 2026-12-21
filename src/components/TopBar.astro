@@ -1,0 +1,317 @@
+---
+const socials = [
+	{
+		title: "LinkedIn Profile",
+		label: "LinkedIn",
+		icon: "fab fa-linkedin",
+		link: "https://linkedin.com/in/darshan-rander"
+	},
+	{
+		title: "GitHub Profile",
+		label: "GitHub",
+		icon: "fab fa-github",
+		link: "https://github.com/SirusCodes"
+	},
+	{
+		title: "X Profile",
+		label: "X",
+		icon: "fab fa-x-twitter",
+		link: "https://x.com/SirusTweets"
+	},
+	{
+		title: "Send Email",
+		label: "Email",
+		icon: "fas fa-envelope",
+		link: "mailto:darshandrander@outlook.com"
+	}
+];
+
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isBlog = pathname === "/blog" || pathname.startsWith("/blog/");
+const isChat = pathname === "/chat" || pathname.startsWith("/chat/");
+
+const siteLinks = [
+	{ name: "Portfolio", link: "/", active: !isBlog && !isChat },
+	{ name: "Blog", link: "/blog", active: isBlog },
+	{ name: "Chat", link: "/chat", active: isChat },
+	{ name: "Résumé", link: "/resume-darshan-rander.pdf", active: false }
+];
+
+const pageLinks = isBlog
+	? [
+			{ name: "Series", link: "/blog/series" },
+			{ name: "Tags", link: "/blog/tags" }
+		]
+	: [
+			{ name: "Home", link: "/#home" },
+			{ name: "About Me", link: "/#about" },
+			{ name: "Experience", link: "/#experience" },
+			{ name: "Projects", link: "/#projects" },
+			{ name: "Talks", link: "/#talks" }
+		];
+---
+
+<header class="topbar">
+	<div class="topbar-inner">
+		<div class="topbar-socials" aria-label="Social links">
+			{
+				socials.map((item) => (
+					<a
+						href={item.link}
+						title={item.title}
+						aria-label={item.label}
+						target={item.link.startsWith("http") ? "_blank" : undefined}
+						rel={item.link.startsWith("http") ? "noopener noreferrer" : undefined}
+					>
+						<i class={item.icon} aria-hidden="true" />
+					</a>
+				))
+			}
+		</div>
+
+		<nav class="topbar-nav" aria-label="Primary navigation">
+			{
+				siteLinks.map((item) => (
+					<a
+						href={item.link}
+						class={item.active ? "active" : undefined}
+						aria-current={item.active ? "page" : undefined}
+					>
+						<span>{item.name}</span>
+					</a>
+				))
+			}
+		</nav>
+
+		<button
+			type="button"
+			class="topbar-menu-btn"
+			aria-label="Toggle navigation menu"
+			aria-expanded="false"
+			aria-controls="mobile-menu"
+		>
+			<i class="fa-solid fa-bars" aria-hidden="true"></i>
+		</button>
+	</div>
+
+	<div id="mobile-menu" class="mobile-menu" hidden>
+		<nav class="mobile-menu-group" aria-label="Primary navigation">
+			{
+				siteLinks.map((item) => (
+					<a
+						href={item.link}
+						class={item.active ? "active" : undefined}
+						aria-current={item.active ? "page" : undefined}
+					>
+						<span>{item.name}</span>
+					</a>
+				))
+			}
+		</nav>
+		<div class="mobile-menu-divider" aria-hidden="true"></div>
+		<nav class="mobile-menu-group" aria-label="Page navigation">
+			{
+				pageLinks.map((item) => (
+					<a href={item.link}>
+						<span>{item.name}</span>
+					</a>
+				))
+			}
+		</nav>
+	</div>
+</header>
+
+<script>
+	import { $isNavOpen } from "../stores";
+
+	const header = document.querySelector<HTMLElement>(".topbar");
+	const btn = document.querySelector<HTMLButtonElement>(".topbar-menu-btn");
+	const icon = btn?.querySelector("i");
+	const menu = document.getElementById("mobile-menu");
+
+	$isNavOpen.subscribe((open) => {
+		if (!btn || !menu) return;
+		btn.setAttribute("aria-expanded", String(open));
+		menu.hidden = !open;
+		if (icon) {
+			icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+		}
+	});
+
+	btn?.addEventListener("click", () => {
+		$isNavOpen.set(!$isNavOpen.get());
+	});
+
+	menu?.querySelectorAll("a").forEach((link) => {
+		link.addEventListener("click", () => {
+			$isNavOpen.set(false);
+		});
+	});
+
+	document.addEventListener("keydown", (e) => {
+		if (e.key === "Escape" && $isNavOpen.get()) {
+			$isNavOpen.set(false);
+			btn?.focus();
+		}
+	});
+
+	document.addEventListener("click", (e) => {
+		if (
+			$isNavOpen.get() &&
+			header &&
+			e.target instanceof Node &&
+			!header.contains(e.target)
+		) {
+			$isNavOpen.set(false);
+		}
+	});
+</script>
+
+<style>
+	.topbar {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 50;
+		background: rgba(18, 18, 18, 0.86);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.topbar-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 60px;
+		padding: 0 28px;
+		max-width: 1600px;
+		margin: 0 auto;
+	}
+
+	.topbar-socials {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+	}
+
+	.topbar-socials a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 1.15rem;
+		color: rgba(255, 255, 255, 0.62);
+		text-decoration: none;
+		transition:
+			color 0.2s ease,
+			transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.topbar-socials a i {
+		color: inherit;
+	}
+
+	.topbar-socials a:hover {
+		color: var(--accent-color);
+		transform: translateY(-2px) scale(1.08);
+	}
+
+	.topbar-nav {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+	}
+
+	.topbar-nav a {
+		font-size: 0.96rem;
+		font-weight: 500;
+		text-decoration: none;
+		color: rgba(255, 255, 255, 0.65);
+		white-space: nowrap;
+		transition:
+			color 0.2s ease,
+			transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.topbar-nav a span {
+		color: inherit;
+	}
+
+	.topbar-nav a:hover {
+		color: rgba(255, 255, 255, 0.95);
+		transform: scale(1.05);
+	}
+
+	.topbar-nav a.active {
+		color: var(--accent-color);
+		font-weight: 600;
+		transform: scale(1.08);
+	}
+
+	.topbar-menu-btn {
+		display: none;
+		background: transparent;
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: 10px;
+		padding: 7px 10px;
+		cursor: pointer;
+		font-size: 1.05rem;
+		color: rgba(255, 255, 255, 0.85);
+	}
+
+	.topbar-menu-btn i {
+		color: inherit;
+	}
+
+	.mobile-menu {
+		padding: 12px 24px 20px;
+		background: rgba(18, 18, 18, 0.96);
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.mobile-menu-group {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.mobile-menu-group a {
+		padding: 9px 4px;
+		font-size: 1rem;
+		text-decoration: none;
+		color: rgba(255, 255, 255, 0.78);
+	}
+
+	.mobile-menu-group a span {
+		color: inherit;
+	}
+
+	.mobile-menu-group a.active {
+		color: var(--accent-color);
+		font-weight: 600;
+	}
+
+	.mobile-menu-divider {
+		height: 1px;
+		background: rgba(255, 255, 255, 0.1);
+		margin: 10px 0;
+	}
+
+	@media screen and (max-width: 900px) {
+		.topbar-inner {
+			padding: 0 18px;
+			height: 56px;
+		}
+
+		.topbar-nav {
+			display: none;
+		}
+
+		.topbar-menu-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+		}
+	}
+</style>

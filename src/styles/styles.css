@@ -1,7 +1,13 @@
 * {
     box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
-    color: white;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
 }
 
 :root {
@@ -25,7 +31,27 @@ html {
     scroll-behavior: smooth;
 }
 
+:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
 a {
+    color: inherit;
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
 }
@@ -71,6 +97,8 @@ body {
 body {
     padding: 0px;
     margin: 0px;
+    font-family: 'Poppins', sans-serif;
+    color: white;
     background-color: var(--material-black);
 }
 
@@ -80,18 +108,20 @@ a:hover {
 
 .site {
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     min-height: 100vh;
 }
 
 .content {
     flex: 1;
-    margin-left: 72px;
-    margin-right: 72px;
-    /* Split sidebars width */
-    padding: 0 40px;
+    width: 100%;
+    padding: 60px 140px 0 40px;
     max-width: 100%;
     overflow-x: hidden;
+}
+
+.content.content-blog {
+    padding: 60px 40px 0;
 }
 
 
@@ -187,10 +217,10 @@ h3 {
         flex-direction: column;
     }
 
-    .content {
+    .content,
+    .content.content-blog {
         margin: 0;
-        padding: 0 20px;
-        padding-bottom: 64px;
+        padding: 56px 20px 32px;
     }
 
     .quote {

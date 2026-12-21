@@ -1,4 +1,4 @@
-import { file } from "astro/loaders";
+import { file, glob } from "astro/loaders";
 import { defineCollection, z } from "astro:content";
 import yaml from "js-yaml";
 
@@ -91,4 +91,25 @@ const talksAndConferences = defineCollection({
 	})
 });
 
-export const collections = { experience, projects, talksAndConferences };
+const blog = defineCollection({
+	loader: glob({ pattern: "**/index.md", base: "./src/content/blog" }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			summary: z.string().optional().default(""),
+			description: z.string().optional(),
+			date: z.coerce.date(),
+			tags: z.array(z.string()).optional().default([]),
+			series: z.array(z.string()).optional().default([]),
+			draft: z.boolean().optional().default(false),
+			cover: z
+				.object({
+					image: image().optional(),
+					alt: z.string().optional().default(""),
+					relative: z.boolean().optional()
+				})
+				.optional()
+		})
+});
+
+export const collections = { experience, projects, talksAndConferences, blog };
