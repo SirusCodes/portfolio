@@ -293,9 +293,12 @@ a.blog-tag-chip:hover {
 }
 
 .blog-post-cover {
+	display: block;
 	width: 100%;
-	max-height: 460px;
-	object-fit: cover;
+	height: auto;
+	max-height: 520px;
+	object-fit: contain;
+	background: var(--card-bg);
 	border-radius: var(--card-radius);
 	border: var(--card-border);
 	margin: 20px 0 24px;
@@ -404,37 +407,6 @@ a.blog-tag-chip:hover {
 
 .blog-prose blockquote p:last-child {
 	margin-bottom: 0;
-}
-
-.blog-prose blockquote.twitter-tweet {
-	max-width: 550px;
-	margin: 1.5rem auto;
-	padding: 18px 22px;
-	border: var(--card-border);
-	border-left: var(--card-border);
-	border-radius: 14px;
-	background: var(--secondary-bg);
-	text-align: left;
-	font-size: 0.96rem;
-	line-height: 1.6;
-}
-
-.blog-prose blockquote.twitter-tweet p {
-	margin: 0 0 10px;
-	color: rgba(255, 255, 255, 0.92);
-}
-
-.blog-prose blockquote.twitter-tweet a {
-	color: var(--accent-color);
-	text-decoration: none;
-}
-
-.blog-prose blockquote.twitter-tweet a:hover {
-	text-decoration: underline;
-}
-
-.blog-prose .twitter-tweet-rendered {
-	margin: 1.5rem auto !important;
 }
 
 .blog-prose img {

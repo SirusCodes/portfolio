@@ -34,13 +34,12 @@ const summary = post.data.summary || post.data.description || "";
 const tocHeadings = headings.filter((h) => h.depth >= 1 && h.depth <= 3);
 
 const hasMermaid = (post.body ?? "").includes("```mermaid");
-const hasTweet = (post.body ?? "").includes("twitter-tweet");
 
 const site = Astro.site!.href.replace(/\/$/, "");
 const ogImage = post.data.cover?.image
 	? `${site}${post.data.cover.image.src}`
 	: undefined;
-const editUrl = `https://github.com/SirusCodes/blog/tree/main/content/posts/${category}/${getPostSlug(post)}/index.md`;
+const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePath ?? `src/content/blog/${category}/${getPostSlug(post)}/index.md`}`;
 ---
 
 <BlogLayout
@@ -251,42 +250,6 @@ const editUrl = `https://github.com/SirusCodes/blog/tree/main/content/posts/${ca
 			} catch (err) {
 				console.warn("Mermaid diagrams failed to load:", err);
 			}
-		</script>
-	)
-}
-
-{
-	hasTweet && (
-		<script is:inline>
-			(function () {
-				const container = document.getElementById("blog-prose");
-				if (!container) return;
-
-				const loadWidgets = () => {
-					if (window.twttr?.widgets?.load) {
-						window.twttr.widgets.load(container);
-					}
-				};
-
-				if (window.twttr?.widgets?.load) {
-					loadWidgets();
-					return;
-				}
-
-				const existing = document.getElementById("x-widgets-js");
-				if (existing) {
-					existing.addEventListener("load", loadWidgets, { once: true });
-					return;
-				}
-
-				const script = document.createElement("script");
-				script.id = "x-widgets-js";
-				script.async = true;
-				script.charset = "utf-8";
-				script.src = "https://platform.twitter.com/widgets.js";
-				script.addEventListener("load", loadWidgets, { once: true });
-				document.body.appendChild(script);
-			})();
 		</script>
 	)
 }

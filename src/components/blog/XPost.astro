@@ -1,0 +1,108 @@
+---
+interface Props {
+	/** Full X/Twitter post URL (e.g. "https://x.com/SirusTweets/status/1350358053556637697"). */
+	url?: string;
+	/** Author handle without "@", used with `id` when `url` is not provided. */
+	user?: string;
+	/** Post ID, used with `user` when `url` is not provided. */
+	id?: string;
+	/** Optional theme passed to X oEmbed. Defaults to "dark". */
+	theme?: "dark" | "light";
+}
+
+const { url, user, id, theme = "dark" } = Astro.props;
+
+const postUrl =
+	url ?? (user && id ? `https://x.com/${user}/status/${id}` : "");
+
+if (!postUrl) {
+	throw new Error("XPost requires either `url` or both `user` and `id`.");
+}
+
+const handleLabel =
+	user || postUrl.match(/(?:twitter|x)\.com\/([^/]+)\/status\//)?.[1] || "X";
+
+let embedHtml = `<blockquote class="twitter-tweet" data-dnt="true" data-theme="${theme}" data-align="center"><a href="${postUrl}">View post by @${handleLabel} on X</a></blockquote>`;
+
+try {
+	const oembedUrl = `https://publish.twitter.com/oembed?url=${encodeURIComponent(postUrl)}&theme=${theme}&dnt=true&omit_script=true`;
+	const res = await fetch(oembedUrl);
+	if (res.ok) {
+		const data = (await res.json()) as { html?: string };
+		if (data.html) {
+			embedHtml = data.html.replace(
+				'<blockquote class="twitter-tweet"',
+				'<blockquote class="twitter-tweet" data-align="center"'
+			);
+		}
+	}
+} catch {
+	// Fall back to the minimal link blockquote when offline or unreachable.
+}
+---
+
+<div class="x-post" set:html={embedHtml} />
+
+<script is:inline>
+	(function () {
+		const loadWidgets = () => {
+			if (window.twttr?.widgets?.load) {
+				document.querySelectorAll(".x-post").forEach((el) => {
+					window.twttr.widgets.load(el);
+				});
+			}
+		};
+
+		if (window.twttr?.widgets?.load) {
+			loadWidgets();
+			return;
+		}
+
+		const existing = document.getElementById("x-widgets-js");
+		if (existing) {
+			existing.addEventListener("load", loadWidgets, { once: true });
+			return;
+		}
+
+		const script = document.createElement("script");
+		script.id = "x-widgets-js";
+		script.async = true;
+		script.charset = "utf-8";
+		script.src = "https://platform.twitter.com/widgets.js";
+		script.addEventListener("load", loadWidgets, { once: true });
+		document.body.appendChild(script);
+	})();
+</script>
+
+<style>
+	.x-post :global(blockquote.twitter-tweet) {
+		max-width: 550px;
+		margin: 1.5rem auto;
+		padding: 18px 22px;
+		border: var(--card-border);
+		border-left: var(--card-border);
+		border-radius: 14px;
+		background: var(--secondary-bg);
+		text-align: left;
+		font-size: 0.96rem;
+		line-height: 1.6;
+	}
+
+	.x-post :global(blockquote.twitter-tweet p) {
+		margin: 0 0 10px;
+		color: rgba(255, 255, 255, 0.92);
+	}
+
+	.x-post :global(blockquote.twitter-tweet a) {
+		color: var(--accent-color);
+		text-decoration: none;
+	}
+
+	.x-post :global(blockquote.twitter-tweet a:hover) {
+		text-decoration: underline;
+	}
+
+	.x-post :global(.twitter-tweet-rendered) {
+		margin: 1.5rem auto !important;
+	}
+</style>

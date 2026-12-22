@@ -24,7 +24,7 @@ export function getPostCategory(post: BlogPost): string {
  * Extracts the leaf post URL slug (e.g. "wingman") from its collection id.
  */
 export function getPostSlug(post: BlogPost): string {
-	const clean = post.id.replace(/\/index\.md$/, "").replace(/\/index$/, "");
+	const clean = post.id.replace(/\/index\.mdx?$/, "").replace(/\/index$/, "");
 	const parts = clean.split("/");
 	return parts[parts.length - 1] || clean;
 }

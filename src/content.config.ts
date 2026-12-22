@@ -92,7 +92,7 @@ const talksAndConferences = defineCollection({
 });
 
 const blog = defineCollection({
-	loader: glob({ pattern: "**/index.md", base: "./src/content/blog" }),
+	loader: glob({ pattern: "**/index.mdx", base: "./src/content/blog" }),
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
