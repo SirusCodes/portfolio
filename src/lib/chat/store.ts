@@ -18,12 +18,18 @@ import {
 	generateId
 } from "./storage";
 
+// Widget UI session storage keys
+const WIDGET_OPEN_KEY = "wingman_widget_open";
+const WIDGET_EXPANDED_KEY = "wingman_widget_expanded";
+
 // Signals
 export const conversations = signal<Map<string, Conversation>>(new Map());
 export const currentConversationId = signal<string | null>(null);
 export const isStreaming = signal(false);
 export const currentAction = signal<ActionStatus>(null);
 export const isSidebarOpen = signal(false);
+export const isWidgetOpen = signal(false);
+export const isWidgetExpanded = signal(false);
 
 // Initialization flag to prevent auto-save before data is loaded
 let isInitialized = false;
@@ -182,8 +188,48 @@ export function updateLastMessageMetadata(updates: Partial<Message>): void {
 }
 
 /**
- * Toggle sidebar (mobile)
+ * Toggle sidebar (history drawer)
  */
 export function toggleSidebar(): void {
 	isSidebarOpen.value = !isSidebarOpen.value;
+}
+
+/**
+ * Initialize floating widget open/expanded state from sessionStorage
+ */
+export function initializeWidgetState(): void {
+	try {
+		isWidgetOpen.value = sessionStorage.getItem(WIDGET_OPEN_KEY) === "true";
+		isWidgetExpanded.value =
+			sessionStorage.getItem(WIDGET_EXPANDED_KEY) === "true";
+	} catch {
+		isWidgetOpen.value = false;
+		isWidgetExpanded.value = false;
+	}
+}
+
+export function setWidgetOpen(open: boolean): void {
+	isWidgetOpen.value = open;
+	try {
+		sessionStorage.setItem(WIDGET_OPEN_KEY, String(open));
+	} catch {
+		// ignore storage errors
+	}
+}
+
+export function toggleWidgetOpen(): void {
+	setWidgetOpen(!isWidgetOpen.value);
+}
+
+export function setWidgetExpanded(expanded: boolean): void {
+	isWidgetExpanded.value = expanded;
+	try {
+		sessionStorage.setItem(WIDGET_EXPANDED_KEY, String(expanded));
+	} catch {
+		// ignore storage errors
+	}
+}
+
+export function toggleWidgetExpanded(): void {
+	setWidgetExpanded(!isWidgetExpanded.value);
 }

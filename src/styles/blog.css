@@ -368,7 +368,7 @@ a.blog-tag-chip:hover {
 		top: 96px;
 		right: 24px;
 		width: min(220px, calc((100vw - 960px) / 2 - 36px));
-		max-height: calc(100vh - 130px);
+		max-height: calc(100vh - 180px);
 		overflow-y: auto;
 		z-index: 10;
 	}

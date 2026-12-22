@@ -1,5 +1,5 @@
 /**
- * Thread list component for displaying conversation threads
+ * Thread list component with per-thread delete
  */
 
 import type { FunctionalComponent } from "preact";
@@ -9,9 +9,9 @@ import { conversations } from "../../lib/chat/store";
 interface ThreadListProps {
 	activeThreadId: string | null;
 	onSelect: (threadId: string) => void;
+	onDelete: (threadId: string) => void;
 }
 
-// Helper function to format date
 const formatDate = (timestamp: number): string => {
 	try {
 		return new Intl.DateTimeFormat("en", {
@@ -25,7 +25,6 @@ const formatDate = (timestamp: number): string => {
 	}
 };
 
-// Computed sorted threads
 const sortedConversations = computed(() => {
 	const convArray = Array.from(conversations.value.values());
 	return convArray.sort((a, b) => b.updated_at - a.updated_at);
@@ -33,14 +32,23 @@ const sortedConversations = computed(() => {
 
 export const ThreadList: FunctionalComponent<ThreadListProps> = ({
 	activeThreadId,
-	onSelect
+	onSelect,
+	onDelete
 }) => {
 	const threads = sortedConversations.value;
+
+	if (threads.length === 0) {
+		return (
+			<div class="chat-thread-empty">
+				No conversations yet.
+			</div>
+		);
+	}
 
 	return (
 		<ul class="chat-thread-list">
 			{threads.map((thread) => (
-				<li key={thread.id}>
+				<li key={thread.id} class="chat-thread-item">
 					<button
 						type="button"
 						class={`chat-thread-button ${
@@ -54,6 +62,18 @@ export const ThreadList: FunctionalComponent<ThreadListProps> = ({
 						<div class="chat-thread-meta">
 							{formatDate(thread.updated_at)}
 						</div>
+					</button>
+					<button
+						type="button"
+						class="chat-thread-delete"
+						aria-label={`Delete conversation ${thread.title || "Untitled"}`}
+						title="Delete conversation"
+						onClick={(e) => {
+							e.stopPropagation();
+							onDelete(thread.id);
+						}}
+					>
+						<i class="fa-regular fa-trash-can" aria-hidden="true" />
 					</button>
 				</li>
 			))}

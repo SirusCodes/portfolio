@@ -6,9 +6,9 @@
 	<div>
 		<h1>Darshan Rander</h1>
 		<h2>Software Developer</h2>
-		<a href="/chat" class="chat-btn">
+		<button type="button" class="chat-btn" data-open-chat>
 			Chat with my Wingman
-		</a>
+		</button>
 	</div>
 	<img
 		width="480"
@@ -19,6 +19,18 @@
 		alt="Darshan Rander"
 	/>
 </section>
+
+<script>
+	import { openChat } from "../../store/uiStore";
+
+	document
+		.querySelectorAll<HTMLButtonElement>("[data-open-chat]")
+		.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				openChat();
+			});
+		});
+</script>
 
 <style>
 	.chat-btn {

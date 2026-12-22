@@ -28,12 +28,10 @@ const socials = [
 
 const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isBlog = pathname === "/blog" || pathname.startsWith("/blog/");
-const isChat = pathname === "/chat" || pathname.startsWith("/chat/");
 
 const siteLinks = [
-	{ name: "Portfolio", link: "/", active: !isBlog && !isChat },
+	{ name: "Portfolio", link: "/", active: !isBlog },
 	{ name: "Blog", link: "/blog", active: isBlog },
-	{ name: "Chat", link: "/chat", active: isChat },
 	{ name: "Résumé", link: "/resume-darshan-rander.pdf", active: false }
 ];
 
