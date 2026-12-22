@@ -1,14 +1,11 @@
 import type { APIRoute } from "astro";
 import { buildResume } from "../resume.tex";
+import { compileLatexToPdf } from "../../lib/resume/latexEngine";
 
-const resumeTex = await buildResume();
-const url =
-	"https://texlive2020.latexonline.cc/compile?text=" +
-	encodeURIComponent(resumeTex);
-const resumePdf = await fetch(url);
-
-export const GET: APIRoute = async ({}) => {
-	return new Response(resumePdf.body, {
+export const GET: APIRoute = async () => {
+	const resumeTex = await buildResume();
+	const resumePdf = await compileLatexToPdf(resumeTex);
+	return new Response(await resumePdf.arrayBuffer(), {
 		headers: { "Content-Type": "application/pdf" }
 	});
 };
