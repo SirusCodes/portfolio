@@ -1,0 +1,33 @@
+---
+import BlogLayout from "../../../layouts/BlogLayout.astro";
+import BlogHeader from "../../../components/blog/BlogHeader.astro";
+import { collectTaxonomy, getPublishedPosts } from "../../../lib/blog";
+
+const posts = await getPublishedPosts();
+const seriesList = collectTaxonomy(posts, "series");
+const site = Astro.site!.href.replace(/\/$/, "");
+---
+
+<BlogLayout
+	title="Series | Darshan's Blog"
+	description="Browse multi-part blog series."
+	ogUrl={`${site}/blog/series/`}
+>
+	<BlogHeader active="series" />
+
+	<section class="blog-hero">
+		<h1>Series</h1>
+		<p>Multi-part collections and themed series ({seriesList.length}).</p>
+	</section>
+
+	<div class="blog-taxonomy-grid">
+		{
+			seriesList.map((s) => (
+				<a class="blog-taxonomy-pill" href={`/blog/series/${s.slug}/`}>
+					<span>{s.name}</span>
+					<span class="blog-taxonomy-count">{s.posts.length}</span>
+				</a>
+			))
+		}
+	</div>
+</BlogLayout>

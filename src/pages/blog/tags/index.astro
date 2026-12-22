@@ -1,0 +1,33 @@
+---
+import BlogLayout from "../../../layouts/BlogLayout.astro";
+import BlogHeader from "../../../components/blog/BlogHeader.astro";
+import { collectTaxonomy, getPublishedPosts } from "../../../lib/blog";
+
+const posts = await getPublishedPosts();
+const tags = collectTaxonomy(posts, "tags");
+const site = Astro.site!.href.replace(/\/$/, "");
+---
+
+<BlogLayout
+	title="Tags | Darshan's Blog"
+	description="Browse all blog topics and tags."
+	ogUrl={`${site}/blog/tags/`}
+>
+	<BlogHeader active="tags" />
+
+	<section class="blog-hero">
+		<h1>Tags</h1>
+		<p>Browse posts by topic ({tags.length} tags).</p>
+	</section>
+
+	<div class="blog-taxonomy-grid">
+		{
+			tags.map((tag) => (
+				<a class="blog-taxonomy-pill" href={`/blog/tags/${tag.slug}/`}>
+					<span>#{tag.name}</span>
+					<span class="blog-taxonomy-count">{tag.posts.length}</span>
+				</a>
+			))
+		}
+	</div>
+</BlogLayout>

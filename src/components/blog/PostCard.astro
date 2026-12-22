@@ -1,0 +1,56 @@
+---
+import {
+	formatBlogDate,
+	getPostCategory,
+	getPostUrl,
+	getReadingStats,
+	type BlogPost
+} from "../../lib/blog";
+
+interface Props {
+	post: BlogPost;
+}
+
+const { post } = Astro.props;
+const url = getPostUrl(post);
+const category = getPostCategory(post);
+const { readingTimeMinutes } = getReadingStats(post.body);
+const summary = post.data.summary || post.data.description || "";
+const tags = post.data.tags ?? [];
+const searchText = [
+	post.data.title,
+	summary,
+	category,
+	...tags,
+	...(post.data.series ?? [])
+]
+	.join(" ")
+	.toLowerCase();
+---
+
+<a
+	class="blog-card"
+	href={url}
+	data-category={category}
+	data-search={searchText}
+>
+	<div class="blog-card-body">
+		<div class="blog-card-meta">
+			<span class="blog-badge">{category}</span>
+			<span>{formatBlogDate(post.data.date)}</span>
+			<span>·</span>
+			<span>{readingTimeMinutes} min read</span>
+		</div>
+		<h2 class="blog-card-title">{post.data.title}</h2>
+		{summary && <p class="blog-card-summary">{summary}</p>}
+		{
+			tags.length > 0 && (
+				<div class="blog-tags-row">
+					{tags.slice(0, 4).map((tag) => (
+						<span class="blog-tag-chip">#{tag}</span>
+					))}
+				</div>
+			)
+		}
+	</div>
+</a>

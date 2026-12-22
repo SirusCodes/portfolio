@@ -1,0 +1,26 @@
+---
+import BaseLayout from "./BaseLayout.astro";
+import TopBar from "../components/TopBar.astro";
+import "../styles/blog.css";
+
+interface Props {
+	title?: string;
+	description?: string;
+	ogImage?: string;
+	ogType?: string;
+	ogUrl?: string;
+	keywords?: string;
+}
+
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+	<TopBar />
+	<div class="content content-blog">
+		<div class="blog-shell">
+			<slot />
+		</div>
+		<slot name="aside" />
+	</div>
+</BaseLayout>
