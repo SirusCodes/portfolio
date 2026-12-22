@@ -2,120 +2,36 @@
 interface NavItem {
 	name: string;
 	link: string;
-	section?: string;
+	section: string;
 }
 
-const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
-const isBlog = pathname === "/blog" || pathname.startsWith("/blog/");
-
-const portfolioItems: NavItem[] = [
+const items: NavItem[] = [
 	{ name: "Home", link: "/#home", section: "home" },
 	{ name: "About Me", link: "/#about", section: "about" },
 	{ name: "Experience", link: "/#experience", section: "experience" },
 	{ name: "Projects", link: "/#projects", section: "projects" },
 	{ name: "Talks", link: "/#talks", section: "talks" }
 ];
-
-const blogItems: NavItem[] = [
-	{ name: "All Posts", link: "/blog", section: "all" },
-	{ name: "Tech", link: "/blog?category=tech", section: "tech" },
-	{ name: "Diary", link: "/blog?category=diary", section: "diary" },
-	{ name: "Series", link: "/blog/series" },
-	{ name: "Tags", link: "/blog/tags" }
-];
-
-const items = isBlog ? blogItems : portfolioItems;
-
-function isItemActive(item: NavItem): boolean {
-	if (isBlog) {
-		if (item.link === "/blog") return pathname === "/blog";
-		if (item.link === "/blog/series") return pathname.startsWith("/blog/series");
-		if (item.link === "/blog/tags") return pathname.startsWith("/blog/tags");
-		return false;
-	}
-	return false;
-}
 ---
 
-<nav
-	class="navbar"
-	aria-label="Page navigation"
-	data-context={isBlog ? "blog" : "portfolio"}
->
+<nav class="navbar" aria-label="Page navigation">
 	<ul class="navbar-list">
 		{
-			items.map((item, index) => {
-				const active = isItemActive(item);
-				return (
-					<li style={`--animation-pos:${index + 1};`}>
-						<a
-							href={item.link}
-							class={active ? "active" : undefined}
-							data-nav-section={item.section}
-						>
-							<span>{item.name}</span>
-						</a>
-					</li>
-				);
-			})
+			items.map((item, index) => (
+				<li style={`--animation-pos:${index + 1};`}>
+					<a href={item.link} data-nav-section={item.section}>
+						<span>{item.name}</span>
+					</a>
+				</li>
+			))
 		}
 	</ul>
 </nav>
 
 <script>
-	const nav = document.querySelector<HTMLElement>(".navbar");
 	const navList = document.querySelector<HTMLUListElement>(".navbar-list");
-	const context = nav?.dataset.context;
 
-	if (context === "blog" && navList) {
-		const path = window.location.pathname.replace(/\/$/, "") || "/";
-		if (path === "/blog") {
-			const params = new URLSearchParams(window.location.search);
-			const initialCat = params.get("category");
-			const activeKey =
-				initialCat === "tech" || initialCat === "diary" ? initialCat : "all";
-
-			const setBlogActive = (key: string) => {
-				navList
-					.querySelectorAll<HTMLAnchorElement>("a[data-nav-section]")
-					.forEach((a) => {
-						a.classList.toggle("active", a.dataset.navSection === key);
-					});
-			};
-
-			setBlogActive(activeKey);
-
-			document
-				.querySelectorAll<HTMLButtonElement>(".blog-filter-btn[data-filter]")
-				.forEach((btn) => {
-					btn.addEventListener("click", () => {
-						const filter = btn.dataset.filter ?? "all";
-						setBlogActive(filter);
-					});
-				});
-
-			navList
-				.querySelectorAll<HTMLAnchorElement>("a[data-nav-section]")
-				.forEach((a) => {
-					a.addEventListener("click", (e) => {
-						const sec = a.dataset.navSection;
-						if (!sec) return;
-						const btn = document.querySelector<HTMLButtonElement>(
-							`.blog-filter-btn[data-filter="${sec}"]`
-						);
-						if (btn) {
-							e.preventDefault();
-							btn.click();
-							const nextUrl =
-								sec === "all" ? "/blog" : `/blog?category=${sec}`;
-							window.history.replaceState({}, "", nextUrl);
-						}
-					});
-				});
-		}
-	}
-
-	if (context === "portfolio" && navList) {
+	if (navList) {
 		const sectionLinks = Array.from(
 			navList.querySelectorAll<HTMLAnchorElement>("a[data-nav-section]")
 		);

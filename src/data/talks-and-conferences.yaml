@@ -18,7 +18,7 @@
   links:
       - href: https://1drv.ms/p/c/be63259a21964e2d/EQKJqiDJUJ5Lq4Gys3qxu80BIoOqYcCJn1g-8rpShvRvYw
         text: Slides
-      - href: /blog/how-i-wrote-my-language/
+      - href: https://darshanrander.com/blog/how-i-wrote-my-language/
         text: Blog
   image:
       href: https://siruscodes.github.io/AntiLang/assets/logo.png
@@ -31,7 +31,7 @@
   links:
       - href: https://1drv.ms/p/c/be63259a21964e2d/ES1OliGaJWMggL7uMQAAAAABDknAWtB7TwtAUTm6HWMtig?e=kZp9Sh
         text: Slides
-      - href: /blog/animating-canvas-in-flutter/
+      - href: https://darshanrander.com/blog/animating-canvas-in-flutter/
         text: Blog
   image:
       href: images/flutter-roadshow-mumbai-2024.jpg
@@ -44,7 +44,7 @@
   links:
       - href: https://docs.google.com/presentation/d/1RmpGeuXkKDpBB6ShHgy3ePPfOhEQh-pFu4vhHsqVaqs/edit?usp=sharing
         text: Slides
-      - href: /blog/serverside-dart/
+      - href: https://darshanrander.com/blog/serverside-dart/
         text: Blog
   image:
       href: images/flutter-ahmedabad-2023.jpg
@@ -57,7 +57,7 @@
   links:
       - href: https://1drv.ms/p/s!Ai1OliGaJWO-4BkJPPQdQUXfPDm3?e=NYPj74&nav=eyJzSWQiOjI5NiwiY0lkIjoyMTMxNjY5NDEwfQ
         text: Slides
-      - href: /blog/serverside-dart/
+      - href: https://darshanrander.com/blog/serverside-dart/
         text: Blog
   image:
       href: images/mwc-server-side-dart.jpg

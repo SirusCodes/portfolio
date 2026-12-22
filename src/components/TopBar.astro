@@ -38,10 +38,7 @@ const siteLinks = [
 ];
 
 const pageLinks = isBlog
-	? [
-			{ name: "Series", link: "/blog/series" },
-			{ name: "Tags", link: "/blog/tags" }
-		]
+	? []
 	: [
 			{ name: "Home", link: "/#home" },
 			{ name: "About Me", link: "/#about" },
@@ -108,16 +105,20 @@ const pageLinks = isBlog
 				))
 			}
 		</nav>
-		<div class="mobile-menu-divider" aria-hidden="true"></div>
-		<nav class="mobile-menu-group" aria-label="Page navigation">
-			{
-				pageLinks.map((item) => (
-					<a href={item.link}>
-						<span>{item.name}</span>
-					</a>
-				))
-			}
-		</nav>
+		{
+			pageLinks.length > 0 && (
+				<>
+					<div class="mobile-menu-divider" aria-hidden="true"></div>
+					<nav class="mobile-menu-group" aria-label="Page navigation">
+						{pageLinks.map((item) => (
+							<a href={item.link}>
+								<span>{item.name}</span>
+							</a>
+						))}
+					</nav>
+				</>
+			)
+		}
 	</div>
 </header>
 
