@@ -11,6 +11,7 @@ interface Props {
 }
 
 const site = Astro.site!.href.replace(/\/$/, "");
+const isBeta = Astro.site?.hostname.startsWith("beta.") ?? false;
 const {
 	title = "Darshan Rander",
 	description = "I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies",
@@ -27,6 +28,7 @@ const {
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
+		{isBeta && <meta name="robots" content="noindex, nofollow" />}
 		<meta name="description" content={description} />
 
 		<!-- Twitter meta -->
