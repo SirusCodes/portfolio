@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import { render } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
 import BlogHeader from "../../components/blog/BlogHeader.astro";
@@ -74,25 +73,15 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 			</header>
 
 			{
-				post.data.cover?.image && (
-					<Image
-						class="blog-post-cover"
-						src={post.data.cover.image}
-						alt={post.data.cover.alt || post.data.title}
-						width={1200}
-						data-lightbox
-					/>
-				)
-			}
-
-			{
 				tocHeadings.length > 0 && (
-					<details class="blog-toc">
-						<summary>Table of Contents</summary>
+					<details class="blog-toc blog-toc-inline">
+						<summary>On this page</summary>
 						<ul>
 							{tocHeadings.map((h) => (
-								<li style={`margin-left: ${(h.depth - 1) * 14}px;`}>
-									<a href={`#${h.slug}`}>{h.text}</a>
+								<li style={`padding-left: ${(h.depth - 1) * 12}px;`}>
+									<a href={`#${h.slug}`} title={h.text}>
+										{h.text}
+									</a>
 								</li>
 							))}
 						</ul>
@@ -151,6 +140,25 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 		</article>
 
 	<ImageLightbox />
+
+	{
+		tocHeadings.length > 0 && (
+			<aside slot="aside" class="blog-toc-wrap" aria-label="Table of Contents">
+				<details class="blog-toc" open>
+					<summary>On this page</summary>
+					<ul>
+						{tocHeadings.map((h) => (
+							<li style={`padding-left: ${(h.depth - 1) * 12}px;`}>
+								<a href={`#${h.slug}`} title={h.text}>
+									{h.text}
+								</a>
+							</li>
+						))}
+					</ul>
+				</details>
+			</aside>
+		)
+	}
 </BlogLayout>
 
 <script>
@@ -221,6 +229,40 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 	document.getElementById("scroll-top-btn")?.addEventListener("click", () => {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	});
+
+	// Collapse inline TOC on smaller viewports
+	const tocDetails = document.querySelector<HTMLDetailsElement>(".blog-toc");
+	if (tocDetails && window.innerWidth < 1320) {
+		tocDetails.open = false;
+	}
+
+	// Highlight active TOC heading while scrolling
+	const tocLinks = Array.from(
+		document.querySelectorAll<HTMLAnchorElement>(".blog-toc a[href^='#']")
+	);
+	if (tocLinks.length > 0 && "IntersectionObserver" in window) {
+		const targets = tocLinks
+			.map((a) => document.getElementById(a.getAttribute("href")!.slice(1)))
+			.filter((el): el is HTMLElement => el !== null);
+
+		const setActiveToc = (id: string) => {
+			tocLinks.forEach((a) => {
+				a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+			});
+		};
+
+		const tocObserver = new IntersectionObserver(
+			(entries) => {
+				const visible = entries.filter((e) => e.isIntersecting);
+				if (visible[0]?.target.id) {
+					setActiveToc(visible[0].target.id);
+				}
+			},
+			{ rootMargin: "-80px 0px -65% 0px", threshold: [0, 1] }
+		);
+
+		targets.forEach((t) => tocObserver.observe(t));
+	}
 </script>
 
 {
