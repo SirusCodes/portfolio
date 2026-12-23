@@ -5,7 +5,7 @@
 	margin: 0 auto;
 	padding: 32px 20px 100px 20px;
 	min-height: 100vh;
-	font-family: 'Poppins', sans-serif;
+	font-family: "Poppins", sans-serif;
 	color: #ffffff;
 }
 
@@ -546,7 +546,7 @@ dialog.rb-modal::backdrop {
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 10px;
 	padding: 16px;
-	font-family: 'SF Mono', Monaco, Consolas, monospace;
+	font-family: "SF Mono", Monaco, Consolas, monospace;
 	font-size: 0.8rem;
 	line-height: 1.5;
 	color: #9ece6a;

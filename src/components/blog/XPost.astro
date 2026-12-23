@@ -12,8 +12,7 @@ interface Props {
 
 const { url, user, id, theme = "dark" } = Astro.props;
 
-const postUrl =
-	url ?? (user && id ? `https://x.com/${user}/status/${id}` : "");
+const postUrl = url ?? (user && id ? `https://x.com/${user}/status/${id}` : "");
 
 if (!postUrl) {
 	throw new Error("XPost requires either `url` or both `user` and `id`.");

@@ -137,7 +137,8 @@ export const LatexModal: FunctionalComponent<LatexModalProps> = ({
 					>
 						<i class="fas fa-exclamation-triangle" />
 						<div>
-							<strong>PDF Compilation Note:</strong> {compileError}
+							<strong>PDF Compilation Note:</strong>{" "}
+							{compileError}
 						</div>
 					</div>
 				)}

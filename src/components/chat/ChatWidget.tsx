@@ -26,7 +26,11 @@ import {
 	useChatInit,
 	useChatStreaming
 } from "../../lib/chat/hooks";
-import { $isChatOpen, closeChat, type ChatOpenDetail } from "../../store/uiStore";
+import {
+	$isChatOpen,
+	closeChat,
+	type ChatOpenDetail
+} from "../../store/uiStore";
 
 interface ChatWidgetProps {
 	apiUrl: string;
@@ -34,7 +38,8 @@ interface ChatWidgetProps {
 
 let supportsDisplayTransition: boolean | undefined;
 function canTransitionDisplay(): boolean {
-	if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+	if (supportsDisplayTransition !== undefined)
+		return supportsDisplayTransition;
 	if (
 		typeof window === "undefined" ||
 		!window.CSS?.supports?.("transition-behavior", "allow-discrete") ||
@@ -113,7 +118,8 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 		if (dialog && dialog.matches(":popover-open")) {
 			if (!supportsTopLayerExit()) {
 				dialog.setAttribute("data-closing", "");
-				const animations = dialog.getAnimations?.({ subtree: true }) ?? [];
+				const animations =
+					dialog.getAnimations?.({ subtree: true }) ?? [];
 				if (animations.length > 0) {
 					await Promise.race([
 						Promise.allSettled(animations.map((a) => a.finished)),
@@ -175,7 +181,11 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 	useEffect(() => {
 		const handleAfterSwap = () => {
 			const dialog = dialogRef.current;
-			if (isWidgetOpen.value && dialog && !dialog.matches(":popover-open")) {
+			if (
+				isWidgetOpen.value &&
+				dialog &&
+				!dialog.matches(":popover-open")
+			) {
 				dialog.showPopover?.();
 			}
 		};
@@ -197,7 +207,8 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 		};
 
 		window.addEventListener("wingman:open", handleOpenEvent);
-		return () => window.removeEventListener("wingman:open", handleOpenEvent);
+		return () =>
+			window.removeEventListener("wingman:open", handleOpenEvent);
 	}, []);
 
 	// Close on Escape (history drawer first, then widget)
@@ -286,12 +297,20 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 				onClick={handleToggleFab}
 			>
 				<span class="chat-fab-icon" aria-hidden="true">
-					<i class={open ? "fa-solid fa-xmark" : "fa-solid fa-paper-plane"} />
+					<i
+						class={
+							open
+								? "fa-solid fa-xmark"
+								: "fa-solid fa-paper-plane"
+						}
+					/>
 					{!open && isStreaming.value && (
 						<span class="chat-fab-pulse" aria-hidden="true" />
 					)}
 				</span>
-				<span class="chat-fab-label">{open ? "Close" : "Ask Wingman"}</span>
+				<span class="chat-fab-label">
+					{open ? "Close" : "Ask Wingman"}
+				</span>
 			</button>
 
 			<dialog

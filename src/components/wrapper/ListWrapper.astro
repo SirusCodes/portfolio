@@ -15,19 +15,17 @@ const { id, hasMore, buttonText } = Astro.props;
 	{hasMore && <div class="fade-overlay" id={`${id}-fade`} />}
 </div>
 
-{
-	hasMore && (
-		<button
-			class="view-all-btn"
-			data-wrapper-id={id}
-			data-button-text={buttonText}
-			aria-expanded="false"
-		>
-			{buttonText}
-			<i class="fas fa-chevron-down btn-icon" />
-		</button>
-	)
-}
+{hasMore && (
+	<button
+		class="view-all-btn"
+		data-wrapper-id={id}
+		data-button-text={buttonText}
+		aria-expanded="false"
+	>
+		{buttonText}
+		<i class="fas fa-chevron-down btn-icon" />
+	</button>
+)}
 
 <style>
 	.list-wrapper {
@@ -146,7 +144,9 @@ const { id, hasMore, buttonText } = Astro.props;
 			const fade = document.getElementById(`${id}-fade`);
 
 			if (wrapper && fade && btn) {
-				const icon = btn.querySelector(".btn-icon") as HTMLElement | null;
+				const icon = btn.querySelector(
+					".btn-icon"
+				) as HTMLElement | null;
 
 				btn.addEventListener("click", () => {
 					toggleSection(id);
@@ -163,7 +163,8 @@ const { id, hasMore, buttonText } = Astro.props;
 					wrapper.classList.toggle("is-expanded", expanded);
 					if (expanded) {
 						if (!supportsInterpolateSize) {
-							wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+							wrapper.style.maxHeight =
+								wrapper.scrollHeight + "px";
 						}
 						fade.style.opacity = "0";
 						btn.firstChild!.textContent = "Show Less ";

@@ -20,7 +20,8 @@ export const SuggestionChips: FunctionalComponent<SuggestionChipsProps> = ({
 			</div>
 			<h3 class="chat-welcome-title">Hi, I&apos;m Wingman</h3>
 			<p class="chat-welcome-text">
-				Ask me about Darshan&apos;s experience, projects, talks, or blog posts.
+				Ask me about Darshan&apos;s experience, projects, talks, or blog
+				posts.
 			</p>
 			<div class="suggestion-chips">
 				{suggestions.map((suggestion, index) => (

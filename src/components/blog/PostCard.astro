@@ -43,14 +43,12 @@ const searchText = [
 		</div>
 		<h2 class="blog-card-title">{post.data.title}</h2>
 		{summary && <p class="blog-card-summary">{summary}</p>}
-		{
-			tags.length > 0 && (
-				<div class="blog-tags-row">
-					{tags.slice(0, 4).map((tag) => (
-						<span class="blog-tag-chip">#{tag}</span>
-					))}
-				</div>
-			)
-		}
+		{tags.length > 0 && (
+			<div class="blog-tags-row">
+				{tags.slice(0, 4).map((tag) => (
+					<span class="blog-tag-chip">#{tag}</span>
+				))}
+			</div>
+		)}
 	</div>
 </a>

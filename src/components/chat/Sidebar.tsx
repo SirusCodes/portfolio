@@ -50,7 +50,11 @@ export const Sidebar: FunctionalComponent = () => {
 			</div>
 
 			<div class="chat-sidebar-actions">
-				<button class="chat-button" type="button" onClick={handleNewThread}>
+				<button
+					class="chat-button"
+					type="button"
+					onClick={handleNewThread}
+				>
 					<i class="fa-solid fa-plus" aria-hidden="true" /> New chat
 				</button>
 				<button

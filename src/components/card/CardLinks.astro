@@ -11,26 +11,24 @@ const { links } = Astro.props;
 ---
 
 <div class="card-links">
-	{
-		links.map((link, index) => {
-			const isInternal = link.href.startsWith("/");
-			const isChatLink = link.href === "/?chat=open";
-			return (
-				<>
-					{link.icon && <i class={link.icon} />}
-					<a
-						href={link.href}
-						target={isInternal ? undefined : "_blank"}
-						rel={isInternal ? undefined : "noreferrer"}
-						data-open-chat-link={isChatLink ? "true" : undefined}
-					>
-						{link.text}
-					</a>
-					{index !== links.length - 1 ? " · " : ""}
-				</>
-			);
-		})
-	}
+	{links.map((link, index) => {
+		const isInternal = link.href.startsWith("/");
+		const isChatLink = link.href === "/?chat=open";
+		return (
+			<>
+				{link.icon && <i class={link.icon} />}
+				<a
+					href={link.href}
+					target={isInternal ? undefined : "_blank"}
+					rel={isInternal ? undefined : "noreferrer"}
+					data-open-chat-link={isChatLink ? "true" : undefined}
+				>
+					{link.text}
+				</a>
+				{index !== links.length - 1 ? " · " : ""}
+			</>
+		);
+	})}
 </div>
 
 <script>

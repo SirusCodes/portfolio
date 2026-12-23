@@ -59,85 +59,83 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 	</nav>
 
 	<article>
-			<header class="blog-post-header">
-				<h1 class="blog-post-title">{post.data.title}</h1>
-				{summary && <p class="blog-post-summary">{summary}</p>}
-				<div class="blog-post-meta">
-					<span>{formatBlogDate(post.data.date)}</span>
-					<span>·</span>
-					<span>{readingTimeMinutes} min read</span>
-					<span>·</span>
-					<span>{wordCount} words</span>
-					<span>·</span>
-					<span>Darshan Rander</span>
-				</div>
-			</header>
+		<header class="blog-post-header">
+			<h1 class="blog-post-title">{post.data.title}</h1>
+			{summary && <p class="blog-post-summary">{summary}</p>}
+			<div class="blog-post-meta">
+				<span>{formatBlogDate(post.data.date)}</span>
+				<span>·</span>
+				<span>{readingTimeMinutes} min read</span>
+				<span>·</span>
+				<span>{wordCount} words</span>
+				<span>·</span>
+				<span>Darshan Rander</span>
+			</div>
+		</header>
 
-			{
-				tocHeadings.length > 0 && (
-					<TableOfContents headings={tocHeadings} class="blog-toc-inline" />
-				)
-			}
+		{tocHeadings.length > 0 && (
+			<TableOfContents headings={tocHeadings} class="blog-toc-inline" />
+		)}
 
-			<div class="blog-prose" id="blog-prose">
-				<Content />
+		<div class="blog-prose" id="blog-prose">
+			<Content />
+		</div>
+
+		<footer class="blog-post-footer">
+			<div class="blog-post-actions">
+				<a
+					class="blog-tag-chip"
+					href={editUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Suggest Changes on GitHub
+				</a>
+				<button
+					id="scroll-top-btn"
+					class="blog-filter-btn"
+					type="button"
+				>
+					↑ Back to top
+				</button>
 			</div>
 
-			<footer class="blog-post-footer">
-				<div class="blog-post-actions">
-					<a
-						class="blog-tag-chip"
-						href={editUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						Suggest Changes on GitHub
-					</a>
-					<button
-						id="scroll-top-btn"
-						class="blog-filter-btn"
-						type="button"
-					>
-						↑ Back to top
-					</button>
-				</div>
-
-				{
-					(prevPost || nextPost) && (
-						<nav class="blog-prev-next" aria-label="Post navigation">
-							{prevPost ? (
-								<a class="blog-nav-card" href={getPostUrl(prevPost)}>
-									<span>← Older</span>
-									<strong>{prevPost.data.title}</strong>
-								</a>
-							) : (
-								<div />
-							)}
-							{nextPost && (
-								<a
-									class="blog-nav-card"
-									href={getPostUrl(nextPost)}
-									style="text-align: right;"
-								>
-									<span>Newer →</span>
-									<strong>{nextPost.data.title}</strong>
-								</a>
-							)}
-						</nav>
-					)
-				}
-			</footer>
-		</article>
+			{(prevPost || nextPost) && (
+				<nav class="blog-prev-next" aria-label="Post navigation">
+					{prevPost ? (
+						<a class="blog-nav-card" href={getPostUrl(prevPost)}>
+							<span>← Older</span>
+							<strong>{prevPost.data.title}</strong>
+						</a>
+					) : (
+						<div />
+					)}
+					{nextPost && (
+						<a
+							class="blog-nav-card"
+							href={getPostUrl(nextPost)}
+							style="text-align: right;"
+						>
+							<span>Newer →</span>
+							<strong>{nextPost.data.title}</strong>
+						</a>
+					)}
+				</nav>
+			)}
+		</footer>
+	</article>
 
 	<ImageLightbox />
 
-	{
-		tocHeadings.length > 0 && (
-			<aside slot="aside" class="blog-toc-wrap" aria-label="Table of Contents">
-				<TableOfContents headings={tocHeadings} open />
-			</aside>
-		)
-	}
+	{tocHeadings.length > 0 && (
+		<aside
+			slot="aside"
+			class="blog-toc-wrap"
+			aria-label="Table of Contents"
+		>
+			<TableOfContents headings={tocHeadings} open />
+		</aside>
+	)}
 </BlogLayout>
 
 <script>
@@ -154,13 +152,15 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 			prose.setAttribute("data-prose-bound", "true");
 
 			// External links open in new tab
-			prose.querySelectorAll<HTMLAnchorElement>("a[href]").forEach((a) => {
-				const href = a.getAttribute("href") ?? "";
-				if (href.startsWith("http") || href.startsWith("//")) {
-					a.setAttribute("target", "_blank");
-					a.setAttribute("rel", "noopener noreferrer");
-				}
-			});
+			prose
+				.querySelectorAll<HTMLAnchorElement>("a[href]")
+				.forEach((a) => {
+					const href = a.getAttribute("href") ?? "";
+					if (href.startsWith("http") || href.startsWith("//")) {
+						a.setAttribute("target", "_blank");
+						a.setAttribute("rel", "noopener noreferrer");
+					}
+				});
 
 			// Add copy button to code blocks (skip mermaid)
 			prose.querySelectorAll<HTMLPreElement>("pre").forEach((pre) => {
@@ -182,7 +182,9 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 				btn.textContent = "Copy";
 				btn.addEventListener("click", async () => {
 					const code =
-						pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+						pre.querySelector("code")?.textContent ??
+						pre.textContent ??
+						"";
 					try {
 						await navigator.clipboard.writeText(code);
 						btn.textContent = "Copied!";
@@ -225,23 +227,31 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 		}
 
 		// Collapse inline TOC on smaller viewports
-		const tocDetails = document.querySelector<HTMLDetailsElement>(".blog-toc");
+		const tocDetails =
+			document.querySelector<HTMLDetailsElement>(".blog-toc");
 		if (tocDetails && window.innerWidth < 1320) {
 			tocDetails.open = false;
 		}
 
 		// Highlight active TOC heading while scrolling
 		const tocLinks = Array.from(
-			document.querySelectorAll<HTMLAnchorElement>(".blog-toc a[href^='#']")
+			document.querySelectorAll<HTMLAnchorElement>(
+				".blog-toc a[href^='#']"
+			)
 		);
 		if (tocLinks.length > 0 && "IntersectionObserver" in window) {
 			const targets = tocLinks
-				.map((a) => document.getElementById(a.getAttribute("href")!.slice(1)))
+				.map((a) =>
+					document.getElementById(a.getAttribute("href")!.slice(1))
+				)
 				.filter((el): el is HTMLElement => el !== null);
 
 			const setActiveToc = (id: string) => {
 				tocLinks.forEach((a) => {
-					a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+					a.classList.toggle(
+						"active",
+						a.getAttribute("href") === `#${id}`
+					);
 				});
 			};
 
@@ -266,33 +276,30 @@ const editUrl = `https://github.com/SirusCodes/portfolio/blob/main/${post.filePa
 	});
 </script>
 
-{
-	hasMermaid && (
-		<script type="module" is:inline data-astro-rerun>
-			try {
-				const { default: mermaid } = await import(
-					"https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs"
-				);
+{hasMermaid && <script type="module" is:inline data-astro-rerun>
+	try {
+		const { default: mermaid } =
+			await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
 
-				document
-					.querySelectorAll('#blog-prose pre[data-language="mermaid"]')
-					.forEach((pre) => {
-						const code =
-							pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
-						const target = document.createElement("pre");
-						target.className = "mermaid";
-						target.textContent = code;
-						pre.replaceWith(target);
-					});
+		document
+			.querySelectorAll('#blog-prose pre[data-language="mermaid"]')
+			.forEach((pre) => {
+				const code =
+					pre.querySelector("code")?.textContent ??
+					pre.textContent ??
+					"";
+				const target = document.createElement("pre");
+				target.className = "mermaid";
+				target.textContent = code;
+				pre.replaceWith(target);
+			});
 
-				const diagrams = document.querySelectorAll("#blog-prose .mermaid");
-				if (diagrams.length > 0) {
-					mermaid.initialize({ startOnLoad: false, theme: "dark" });
-					await mermaid.run({ nodes: diagrams });
-				}
-			} catch (err) {
-				console.warn("Mermaid diagrams failed to load:", err);
-			}
-		</script>
-	)
-}
+		const diagrams = document.querySelectorAll("#blog-prose .mermaid");
+		if (diagrams.length > 0) {
+			mermaid.initialize({ startOnLoad: false, theme: "dark" });
+			await mermaid.run({ nodes: diagrams });
+		}
+	} catch (err) {
+		console.warn("Mermaid diagrams failed to load:", err);
+	}
+</script>}

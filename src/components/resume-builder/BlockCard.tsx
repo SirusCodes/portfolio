@@ -47,7 +47,9 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 	const [isEditingMeta, setIsEditingMeta] = useState(false);
 	const [isAddingLine, setIsAddingLine] = useState(false);
 	const [newLineText, setNewLineText] = useState("");
-	const [draggedLineIndex, setDraggedLineIndex] = useState<number | null>(null);
+	const [draggedLineIndex, setDraggedLineIndex] = useState<number | null>(
+		null
+	);
 
 	// Meta edit state
 	const [title, setTitle] = useState(block.title);
@@ -119,50 +121,116 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 							class="rb-block-checkbox"
 							checked={block.selected}
 							onChange={() => onToggleBlock(block.id)}
-							title={block.selected ? "Unselect this block" : "Select this block"}
+							title={
+								block.selected
+									? "Unselect this block"
+									: "Select this block"
+							}
 						/>
 
 						{isEditingMeta ? (
-							<div style={{ display: "flex", flexDirection: "column", gap: "8px", width: "100%" }}>
-								<div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+							<div
+								style={{
+									display: "flex",
+									flexDirection: "column",
+									gap: "8px",
+									width: "100%"
+								}}
+							>
+								<div
+									style={{
+										display: "flex",
+										gap: "8px",
+										flexWrap: "wrap"
+									}}
+								>
 									<input
 										type="text"
 										class="rb-line-edit-input"
-										style={{ flex: 1, minHeight: "auto", padding: "6px 8px" }}
+										style={{
+											flex: 1,
+											minHeight: "auto",
+											padding: "6px 8px"
+										}}
 										placeholder="Title (e.g. UBS, Wingman)"
 										value={title}
-										onInput={(e) => setTitle((e.target as HTMLInputElement).value)}
+										onInput={(e) =>
+											setTitle(
+												(e.target as HTMLInputElement)
+													.value
+											)
+										}
 									/>
 									<input
 										type="text"
 										class="rb-line-edit-input"
-										style={{ flex: 1, minHeight: "auto", padding: "6px 8px" }}
+										style={{
+											flex: 1,
+											minHeight: "auto",
+											padding: "6px 8px"
+										}}
 										placeholder="Position / Subtitle"
 										value={subtitle}
-										onInput={(e) => setSubtitle((e.target as HTMLInputElement).value)}
+										onInput={(e) =>
+											setSubtitle(
+												(e.target as HTMLInputElement)
+													.value
+											)
+										}
 									/>
 								</div>
-								<div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+								<div
+									style={{
+										display: "flex",
+										gap: "8px",
+										flexWrap: "wrap"
+									}}
+								>
 									<input
 										type="text"
 										class="rb-line-edit-input"
-										style={{ flex: 1, minHeight: "auto", padding: "6px 8px" }}
+										style={{
+											flex: 1,
+											minHeight: "auto",
+											padding: "6px 8px"
+										}}
 										placeholder="Period (e.g. Feb 2026 – Present)"
 										value={period}
-										onInput={(e) => setPeriod((e.target as HTMLInputElement).value)}
+										onInput={(e) =>
+											setPeriod(
+												(e.target as HTMLInputElement)
+													.value
+											)
+										}
 									/>
 									{block.location !== undefined && (
 										<input
 											type="text"
 											class="rb-line-edit-input"
-											style={{ flex: 1, minHeight: "auto", padding: "6px 8px" }}
+											style={{
+												flex: 1,
+												minHeight: "auto",
+												padding: "6px 8px"
+											}}
 											placeholder="Location (e.g. Pune, Remote)"
 											value={location}
-											onInput={(e) => setLocation((e.target as HTMLInputElement).value)}
+											onInput={(e) =>
+												setLocation(
+													(
+														e.target as HTMLInputElement
+													).value
+												)
+											}
 										/>
 									)}
 								</div>
-								<div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+								<div
+									style={{
+										display: "flex",
+										gap: "8px",
+										justifyContent: "flex-end"
+									}}
+								>
 									<button
 										type="button"
 										class="rb-btn rb-btn-sm rb-btn-ghost"
@@ -180,10 +248,21 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 								</div>
 							</div>
 						) : (
-							<div style={{ display: "flex", alignItems: "baseline", gap: "8px", flexWrap: "wrap" }}>
-								<span class="rb-block-title">{block.title}</span>
+							<div
+								style={{
+									display: "flex",
+									alignItems: "baseline",
+									gap: "8px",
+									flexWrap: "wrap"
+								}}
+							>
+								<span class="rb-block-title">
+									{block.title}
+								</span>
 								{block.subtitle && (
-									<span class="rb-block-subtitle">· {block.subtitle}</span>
+									<span class="rb-block-subtitle">
+										· {block.subtitle}
+									</span>
 								)}
 							</div>
 						)}
@@ -193,19 +272,26 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 						<div class="rb-block-meta">
 							{block.period && (
 								<span>
-									<i class="far fa-calendar-alt" style={{ marginRight: "4px" }} />
+									<i
+										class="far fa-calendar-alt"
+										style={{ marginRight: "4px" }}
+									/>
 									{block.period}
 								</span>
 							)}
 							{block.location && (
 								<span>
-									<i class="fas fa-map-marker-alt" style={{ marginRight: "4px" }} />
+									<i
+										class="fas fa-map-marker-alt"
+										style={{ marginRight: "4px" }}
+									/>
 									{block.location}
 								</span>
 							)}
 							{block.lines.length > 0 && (
 								<span style={{ color: "#a0a0a0" }}>
-									({selectedLineCount}/{block.lines.length} lines selected)
+									({selectedLineCount}/{block.lines.length}{" "}
+									lines selected)
 								</span>
 							)}
 						</div>
@@ -264,12 +350,22 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 							index={lineIdx}
 							isFirst={lineIdx === 0}
 							isLast={lineIdx === block.lines.length - 1}
-							onToggle={(lineId) => onToggleLine(block.id, lineId)}
-							onEdit={(lineId, text) => onEditLine(block.id, lineId, text)}
+							onToggle={(lineId) =>
+								onToggleLine(block.id, lineId)
+							}
+							onEdit={(lineId, text) =>
+								onEditLine(block.id, lineId, text)
+							}
 							onMoveUp={(lIdx) => onMoveLineUp(block.id, lIdx)}
-							onMoveDown={(lIdx) => onMoveLineDown(block.id, lIdx)}
-							onDelete={(lineId) => onDeleteLine(block.id, lineId)}
-							onRevert={(lineId) => onRevertLine(block.id, lineId)}
+							onMoveDown={(lIdx) =>
+								onMoveLineDown(block.id, lIdx)
+							}
+							onDelete={(lineId) =>
+								onDeleteLine(block.id, lineId)
+							}
+							onRevert={(lineId) =>
+								onRevertLine(block.id, lineId)
+							}
 							onDragStart={handleLineDragStart}
 							onDragOver={handleLineDragOver}
 							onDrop={handleLineDrop}
@@ -280,16 +376,33 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 
 			{/* Add Bullet Line Form */}
 			{isAddingLine ? (
-				<div style={{ marginTop: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
+				<div
+					style={{
+						marginTop: "10px",
+						display: "flex",
+						flexDirection: "column",
+						gap: "6px"
+					}}
+				>
 					<textarea
 						class="rb-line-edit-input"
 						placeholder="Add new bullet point description (use **bold** for emphasis)..."
 						value={newLineText}
-						onInput={(e) => setNewLineText((e.target as HTMLTextAreaElement).value)}
+						onInput={(e) =>
+							setNewLineText(
+								(e.target as HTMLTextAreaElement).value
+							)
+						}
 						rows={2}
 						autoFocus
 					/>
-					<div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+					<div
+						style={{
+							display: "flex",
+							gap: "8px",
+							justifyContent: "flex-end"
+						}}
+					>
 						<button
 							type="button"
 							class="rb-btn rb-btn-sm rb-btn-ghost"

@@ -29,34 +29,41 @@ const { name, timeline, roles, image, link } = Astro.props;
 		<div class="list-item-top">
 			<div class="list-item-name-group">
 				<div class="list-item-name">{name}</div>
-				{timeline && <span class="list-item-overall-timeline">{timeline}</span>}
+				{timeline && (
+					<span class="list-item-overall-timeline">{timeline}</span>
+				)}
 			</div>
-			<a class="list-item-link" href={link.href} target="_blank" rel="noreferrer">{link.text}</a>
+			<a
+				class="list-item-link"
+				href={link.href}
+				target="_blank"
+				rel="noreferrer"
+			>
+				{link.text}
+			</a>
 		</div>
 
 		<div class="roles-list">
-			{
-				roles.map((role, i) => (
-					<div class="role-row">
-						<div class="role-timeline">
-							<div class="role-dot" />
-							{i < roles.length - 1 && <div class="role-line" />}
-						</div>
-						<div class="role-body">
-							<div class="role-header">
-								<span class="role-position">{role.position}</span>
-								<span class="list-item-years">{role.years}</span>
-							</div>
-							<CollapsibleDescription
-								id={`exp-${name.replace(/\s+/g, "-").toLowerCase()}-${role.position
-									.replace(/\s+/g, "-")
-									.toLowerCase()}`}
-								description={role.description}
-							/>
-						</div>
+			{roles.map((role, i) => (
+				<div class="role-row">
+					<div class="role-timeline">
+						<div class="role-dot" />
+						{i < roles.length - 1 && <div class="role-line" />}
 					</div>
-				))
-			}
+					<div class="role-body">
+						<div class="role-header">
+							<span class="role-position">{role.position}</span>
+							<span class="list-item-years">{role.years}</span>
+						</div>
+						<CollapsibleDescription
+							id={`exp-${name.replace(/\s+/g, "-").toLowerCase()}-${role.position
+								.replace(/\s+/g, "-")
+								.toLowerCase()}`}
+							description={role.description}
+						/>
+					</div>
+				</div>
+			))}
 		</div>
 	</div>
 </Card>

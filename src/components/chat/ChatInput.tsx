@@ -72,7 +72,9 @@ export const ChatInput: FunctionalComponent<ChatInputProps> = ({
 					placeholder={placeholder}
 					value={inputValue}
 					onInput={(event) =>
-						setInputValue((event.target as HTMLTextAreaElement).value)
+						setInputValue(
+							(event.target as HTMLTextAreaElement).value
+						)
 					}
 					onKeyDown={handleKeyDown}
 				/>

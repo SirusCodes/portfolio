@@ -71,9 +71,7 @@ export function formatBlogDate(date: Date): string {
  */
 export async function getPublishedPosts(): Promise<BlogPost[]> {
 	const posts = await getCollection("blog", ({ data }) => !data.draft);
-	return posts.sort(
-		(a, b) => b.data.date.getTime() - a.data.date.getTime()
-	);
+	return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 /**
@@ -100,6 +98,7 @@ export function collectTaxonomy(
 		}
 	}
 	return Array.from(map.values()).sort(
-		(a, b) => b.posts.length - a.posts.length || a.name.localeCompare(b.name)
+		(a, b) =>
+			b.posts.length - a.posts.length || a.name.localeCompare(b.name)
 	);
 }

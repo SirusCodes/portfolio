@@ -63,13 +63,15 @@ export const TelemetryBlock: FunctionalComponent<TelemetryBlockProps> = ({
 
 			{toolName && (
 				<span class="telemetry-badge tool-used">
-					<i class="fa-solid fa-wrench" aria-hidden="true" /> {toolName}
+					<i class="fa-solid fa-wrench" aria-hidden="true" />{" "}
+					{toolName}
 				</span>
 			)}
 
 			{tokens && (inputTokens > 0 || outputTokens > 0) && (
 				<span class="token-count">
-					{inputTokens.toLocaleString()} in · {outputTokens.toLocaleString()} out
+					{inputTokens.toLocaleString()} in ·{" "}
+					{outputTokens.toLocaleString()} out
 				</span>
 			)}
 		</div>

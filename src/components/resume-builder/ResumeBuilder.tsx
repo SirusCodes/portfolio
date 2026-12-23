@@ -1,6 +1,11 @@
 import type { FunctionalComponent } from "preact";
 import { useState, useEffect, useMemo } from "preact/hooks";
-import type { RawCollectionData, ResumeSection, ResumeBlock, ResumeLine } from "../../lib/resume/types";
+import type {
+	RawCollectionData,
+	ResumeSection,
+	ResumeBlock,
+	ResumeLine
+} from "../../lib/resume/types";
 import {
 	generateResumeLatex,
 	compileLatexToPdf,
@@ -22,63 +27,68 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 }) => {
 	// Build default initial sections from raw collections
 	const buildInitialSections = (): ResumeSection[] => {
-		const expBlocks: ResumeBlock[] = (collections.experience || []).flatMap((exp, idx) =>
-			(exp.roles || []).map((role, rIdx) => ({
-				id: `exp-${exp.id ?? idx}-role-${rIdx}`,
-				type: "experience" as const,
-				title: exp.name,
-				subtitle: role.position,
-				location: exp.location,
-				period: role.years,
-				selected: exp.inResume ?? true,
-				lines: (role.description || []).map((desc, dIdx) => ({
-					id: `exp-${exp.id ?? idx}-role-${rIdx}-line-${dIdx}`,
+		const expBlocks: ResumeBlock[] = (collections.experience || []).flatMap(
+			(exp, idx) =>
+				(exp.roles || []).map((role, rIdx) => ({
+					id: `exp-${exp.id ?? idx}-role-${rIdx}`,
+					type: "experience" as const,
+					title: exp.name,
+					subtitle: role.position,
+					location: exp.location,
+					period: role.years,
+					selected: exp.inResume ?? true,
+					lines: (role.description || []).map((desc, dIdx) => ({
+						id: `exp-${exp.id ?? idx}-role-${rIdx}-line-${dIdx}`,
+						text: desc,
+						originalText: desc,
+						selected: true
+					})),
+					links: exp.link ? [exp.link] : []
+				}))
+		);
+
+		const projBlocks: ResumeBlock[] = (collections.projects || []).map(
+			(proj, idx) => ({
+				id: `proj-${proj.id ?? idx}`,
+				type: "project",
+				title: proj.name,
+				period: proj.timeline,
+				tags: proj.tags || [],
+				links: proj.links || [],
+				selected: proj.inResume ?? false,
+				lines: (proj.description || []).map((desc, dIdx) => ({
+					id: `proj-${proj.id ?? idx}-line-${dIdx}`,
 					text: desc,
 					originalText: desc,
 					selected: true
-				})),
-				links: exp.link ? [exp.link] : []
-			}))
+				}))
+			})
 		);
 
-		const projBlocks: ResumeBlock[] = (collections.projects || []).map((proj, idx) => ({
-			id: `proj-${proj.id ?? idx}`,
-			type: "project",
-			title: proj.name,
-			period: proj.timeline,
-			tags: proj.tags || [],
-			links: proj.links || [],
-			selected: proj.inResume ?? false,
-			lines: (proj.description || []).map((desc, dIdx) => ({
-				id: `proj-${proj.id ?? idx}-line-${dIdx}`,
-				text: desc,
-				originalText: desc,
-				selected: true
-			}))
-		}));
+		const talkBlocks: ResumeBlock[] = (collections.talks || []).map(
+			(talk, idx) => {
+				let formattedDate = "";
+				try {
+					formattedDate = Intl.DateTimeFormat("en-US", {
+						month: "short",
+						year: "numeric"
+					}).format(new Date(talk.date));
+				} catch {
+					formattedDate = String(talk.date);
+				}
 
-		const talkBlocks: ResumeBlock[] = (collections.talks || []).map((talk, idx) => {
-			let formattedDate = "";
-			try {
-				formattedDate = Intl.DateTimeFormat("en-US", {
-					month: "short",
-					year: "numeric"
-				}).format(new Date(talk.date));
-			} catch {
-				formattedDate = String(talk.date);
+				return {
+					id: `talk-${talk.id ?? idx}`,
+					type: "talk",
+					title: talk.title,
+					subtitle: talk.event,
+					period: formattedDate,
+					links: talk.links || [],
+					selected: talk.inResume ?? false,
+					lines: []
+				};
 			}
-
-			return {
-				id: `talk-${talk.id ?? idx}`,
-				type: "talk",
-				title: talk.title,
-				subtitle: talk.event,
-				period: formattedDate,
-				links: talk.links || [],
-				selected: talk.inResume ?? false,
-				lines: []
-			};
-		});
+		);
 
 		return [
 			{
@@ -120,8 +130,13 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	const [isCompilingPdf, setIsCompilingPdf] = useState(false);
 	const [compileError, setCompileError] = useState<string | null>(null);
 	const [toastMessage, setToastMessage] = useState<string | null>(null);
-	const [draggedBlock, setDraggedBlock] = useState<{ sectionId: string; index: number } | null>(null);
-	const [collapsedSections, setCollapsedSections] = useState<Record<string, boolean>>({});
+	const [draggedBlock, setDraggedBlock] = useState<{
+		sectionId: string;
+		index: number;
+	} | null>(null);
+	const [collapsedSections, setCollapsedSections] = useState<
+		Record<string, boolean>
+	>({});
 
 	const toggleSectionCollapse = (sectionId: string) => {
 		setCollapsedSections((prev) => ({
@@ -131,7 +146,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	};
 
 	const toggleAllCollapse = () => {
-		const allCollapsed = sections.every((s) => Boolean(collapsedSections[s.id]));
+		const allCollapsed = sections.every((s) =>
+			Boolean(collapsedSections[s.id])
+		);
 		const nextState: Record<string, boolean> = {};
 		sections.forEach((s) => {
 			nextState[s.id] = !allCollapsed;
@@ -154,7 +171,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	}, [sections]);
 
 	const handleReset = () => {
-		if (confirm("Reset resume content back to original portfolio defaults? All manual edits will be cleared.")) {
+		if (
+			confirm(
+				"Reset resume content back to original portfolio defaults? All manual edits will be cleared."
+			)
+		) {
 			try {
 				localStorage.removeItem(STORAGE_KEY);
 			} catch {}
@@ -195,7 +216,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	// Section & Block mutations
 	const handleToggleSection = (sectionId: string) => {
 		setSections((prev) =>
-			prev.map((s) => (s.id === sectionId ? { ...s, selected: !s.selected } : s))
+			prev.map((s) =>
+				s.id === sectionId ? { ...s, selected: !s.selected } : s
+			)
 		);
 	};
 
@@ -206,7 +229,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 				return {
 					...sec,
 					blocks: sec.blocks.map((blk) =>
-						blk.id === blockId ? { ...blk, selected: !blk.selected } : blk
+						blk.id === blockId
+							? { ...blk, selected: !blk.selected }
+							: blk
 					)
 				};
 			})
@@ -232,7 +257,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		showToast("Block info updated");
 	};
 
-	const handleMoveBlock = (sectionId: string, fromIndex: number, toIndex: number) => {
+	const handleMoveBlock = (
+		sectionId: string,
+		fromIndex: number,
+		toIndex: number
+	) => {
 		setSections((prev) =>
 			prev.map((sec) => {
 				if (sec.id !== sectionId) return sec;
@@ -246,7 +275,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	};
 
 	// Line mutations
-	const handleToggleLine = (sectionId: string, blockId: string, lineId: string) => {
+	const handleToggleLine = (
+		sectionId: string,
+		blockId: string,
+		lineId: string
+	) => {
 		setSections((prev) =>
 			prev.map((sec) => {
 				if (sec.id !== sectionId) return sec;
@@ -257,7 +290,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 						return {
 							...blk,
 							lines: blk.lines.map((line) =>
-								line.id === lineId ? { ...line, selected: !line.selected } : line
+								line.id === lineId
+									? { ...line, selected: !line.selected }
+									: line
 							)
 						};
 					})
@@ -282,7 +317,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 						return {
 							...blk,
 							lines: blk.lines.map((line) =>
-								line.id === lineId ? { ...line, text: newText } : line
+								line.id === lineId
+									? { ...line, text: newText }
+									: line
 							)
 						};
 					})
@@ -291,7 +328,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		);
 	};
 
-	const handleRevertLine = (sectionId: string, blockId: string, lineId: string) => {
+	const handleRevertLine = (
+		sectionId: string,
+		blockId: string,
+		lineId: string
+	) => {
 		setSections((prev) =>
 			prev.map((sec) => {
 				if (sec.id !== sectionId) return sec;
@@ -302,7 +343,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 						return {
 							...blk,
 							lines: blk.lines.map((line) =>
-								line.id === lineId ? { ...line, text: line.originalText } : line
+								line.id === lineId
+									? { ...line, text: line.originalText }
+									: line
 							)
 						};
 					})
@@ -312,7 +355,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		showToast("Reverted line to original");
 	};
 
-	const handleDeleteLine = (sectionId: string, blockId: string, lineId: string) => {
+	const handleDeleteLine = (
+		sectionId: string,
+		blockId: string,
+		lineId: string
+	) => {
 		setSections((prev) =>
 			prev.map((sec) => {
 				if (sec.id !== sectionId) return sec;
@@ -322,7 +369,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 						if (blk.id !== blockId) return blk;
 						return {
 							...blk,
-							lines: blk.lines.filter((line) => line.id !== lineId)
+							lines: blk.lines.filter(
+								(line) => line.id !== lineId
+							)
 						};
 					})
 				};
@@ -331,7 +380,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		showToast("Line deleted");
 	};
 
-	const handleAddLine = (sectionId: string, blockId: string, text: string) => {
+	const handleAddLine = (
+		sectionId: string,
+		blockId: string,
+		text: string
+	) => {
 		const newLine: ResumeLine = {
 			id: `custom-line-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 			text,
@@ -371,7 +424,8 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 					blocks: sec.blocks.map((blk) => {
 						if (blk.id !== blockId) return blk;
 						const newLines = [...blk.lines];
-						if (toIndex < 0 || toIndex >= newLines.length) return blk;
+						if (toIndex < 0 || toIndex >= newLines.length)
+							return blk;
 						const [moved] = newLines.splice(fromIndex, 1);
 						newLines.splice(toIndex, 0, moved);
 						return { ...blk, lines: newLines };
@@ -391,7 +445,11 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 	};
 
 	const handleBlockDrop = (sectionId: string, targetIndex: number) => {
-		if (!draggedBlock || draggedBlock.sectionId !== sectionId || draggedBlock.index === targetIndex) {
+		if (
+			!draggedBlock ||
+			draggedBlock.sectionId !== sectionId ||
+			draggedBlock.index === targetIndex
+		) {
 			setDraggedBlock(null);
 			return;
 		}
@@ -405,14 +463,22 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		setCompileError(null);
 		try {
 			const pdfBlob = await compileLatexToPdf(currentLatex);
-			downloadBlob(pdfBlob, "resume-darshan-rander.pdf", "application/pdf");
+			downloadBlob(
+				pdfBlob,
+				"resume-darshan-rander.pdf",
+				"application/pdf"
+			);
 			showToast("PDF generated & downloaded successfully!");
 		} catch (err: any) {
 			console.error("PDF generation error", err);
-			const errMsg = err?.message || "Failed to compile PDF via online LaTeX service.";
+			const errMsg =
+				err?.message ||
+				"Failed to compile PDF via online LaTeX service.";
 			setCompileError(errMsg);
 			setIsLatexModalOpen(true);
-			showToast("PDF compiler unavailable. You can download the .tex file.");
+			showToast(
+				"PDF compiler unavailable. You can download the .tex file."
+			);
 		} finally {
 			setIsCompilingPdf(false);
 		}
@@ -430,22 +496,33 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 					<div class="rb-stats">
 						<span class="rb-stat-item">
 							<i class="far fa-check-square" />
-							<span class="rb-stat-val">{stats.selectedBlocks}</span>/{stats.totalBlocks} Blocks
+							<span class="rb-stat-val">
+								{stats.selectedBlocks}
+							</span>
+							/{stats.totalBlocks} Blocks
 						</span>
 						<span>•</span>
 						<span class="rb-stat-item">
 							<i class="fas fa-list-ul" />
-							<span class="rb-stat-val">{stats.selectedLines}</span>/{stats.totalLines} Bullets
+							<span class="rb-stat-val">
+								{stats.selectedLines}
+							</span>
+							/{stats.totalLines} Bullets
 						</span>
 						<span>•</span>
 						<span
 							style={{
-								color: stats.selectedLines <= 14 ? "#a3e635" : "#fbbf24",
+								color:
+									stats.selectedLines <= 14
+										? "#a3e635"
+										: "#fbbf24",
 								fontWeight: 500
 							}}
 							title="Around 10-14 bullets fits well on a standard 1-page resume"
 						>
-							{stats.selectedLines <= 14 ? "Ideal ~1 page fit" : "May spill to 2 pages"}
+							{stats.selectedLines <= 14
+								? "Ideal ~1 page fit"
+								: "May spill to 2 pages"}
 						</span>
 					</div>
 				</div>
@@ -455,10 +532,20 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 						type="button"
 						class="rb-btn rb-btn-ghost"
 						onClick={toggleAllCollapse}
-						title={sections.every((s) => Boolean(collapsedSections[s.id])) ? "Expand all sections" : "Collapse all sections"}
+						title={
+							sections.every((s) =>
+								Boolean(collapsedSections[s.id])
+							)
+								? "Expand all sections"
+								: "Collapse all sections"
+						}
 					>
-						<i class={`fas fa-${sections.every((s) => Boolean(collapsedSections[s.id])) ? "angles-down" : "angles-up"}`} />
-						{sections.every((s) => Boolean(collapsedSections[s.id])) ? "Expand All" : "Collapse All"}
+						<i
+							class={`fas fa-${sections.every((s) => Boolean(collapsedSections[s.id])) ? "angles-down" : "angles-up"}`}
+						/>
+						{sections.every((s) => Boolean(collapsedSections[s.id]))
+							? "Expand All"
+							: "Collapse All"}
 					</button>
 
 					<button
@@ -482,7 +569,13 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 					<button
 						type="button"
 						class="rb-btn rb-btn-secondary"
-						onClick={() => downloadBlob(currentLatex, "resume.tex", "text/x-tex")}
+						onClick={() =>
+							downloadBlob(
+								currentLatex,
+								"resume.tex",
+								"text/x-tex"
+							)
+						}
 						title="Download resume.tex"
 					>
 						<i class="fas fa-file-download" /> .tex
@@ -534,31 +627,56 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 										e.stopPropagation();
 										toggleSectionCollapse(section.id);
 									}}
-									title={collapsedSections[section.id] ? "Expand section" : "Collapse section"}
+									title={
+										collapsedSections[section.id]
+											? "Expand section"
+											: "Collapse section"
+									}
 								>
-									<i class={`fas fa-chevron-${collapsedSections[section.id] ? "right" : "down"}`} />
+									<i
+										class={`fas fa-chevron-${collapsedSections[section.id] ? "right" : "down"}`}
+									/>
 								</button>
 								<input
 									type="checkbox"
 									class="rb-block-checkbox"
 									checked={section.selected}
 									onClick={(e) => e.stopPropagation()}
-									onChange={() => handleToggleSection(section.id)}
-									title={section.selected ? "Unselect entire section" : "Select section"}
+									onChange={() =>
+										handleToggleSection(section.id)
+									}
+									title={
+										section.selected
+											? "Unselect entire section"
+											: "Select section"
+									}
 								/>
-								<h2 class="rb-section-title">{section.title}</h2>
+								<h2 class="rb-section-title">
+									{section.title}
+								</h2>
 								<span class="rb-section-count">
-									{section.blocks.filter((b) => b.selected).length}/{section.blocks.length} active
+									{
+										section.blocks.filter((b) => b.selected)
+											.length
+									}
+									/{section.blocks.length} active
 								</span>
 							</div>
 
-							<div class="rb-section-actions" onClick={(e) => e.stopPropagation()}>
+							<div
+								class="rb-section-actions"
+								onClick={(e) => e.stopPropagation()}
+							>
 								<button
 									type="button"
 									class="rb-btn rb-btn-sm rb-btn-ghost"
-									onClick={() => toggleSectionCollapse(section.id)}
+									onClick={() =>
+										toggleSectionCollapse(section.id)
+									}
 								>
-									{collapsedSections[section.id] ? "Expand" : "Collapse"}
+									{collapsedSections[section.id]
+										? "Expand"
+										: "Collapse"}
 								</button>
 
 								<button
@@ -566,73 +684,155 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 									class="rb-btn rb-btn-sm rb-btn-ghost"
 									onClick={() => {
 										// Select or unselect all blocks in this section
-										const allSelected = section.blocks.every((b) => b.selected);
+										const allSelected =
+											section.blocks.every(
+												(b) => b.selected
+											);
 										setSections((prev) =>
 											prev.map((s) =>
 												s.id === section.id
 													? {
 															...s,
-															blocks: s.blocks.map((b) => ({
-																...b,
-																selected: !allSelected
-															}))
-													  }
+															blocks: s.blocks.map(
+																(b) => ({
+																	...b,
+																	selected:
+																		!allSelected
+																})
+															)
+														}
 													: s
 											)
 										);
 									}}
 								>
-									{section.blocks.every((b) => b.selected) ? "Unselect All" : "Select All"}
+									{section.blocks.every((b) => b.selected)
+										? "Unselect All"
+										: "Select All"}
 								</button>
 							</div>
 						</div>
 
-						{!collapsedSections[section.id] && (
-							section.selected ? (
+						{!collapsedSections[section.id] &&
+							(section.selected ? (
 								<div class="rb-blocks-list">
 									{section.blocks.map((block, bIdx) => (
 										<BlockCard
 											key={block.id}
 											block={block}
 											index={bIdx}
-										isFirst={bIdx === 0}
-										isLast={bIdx === section.blocks.length - 1}
-										onToggleBlock={(blkId) => handleToggleBlock(section.id, blkId)}
-										onMoveBlockUp={(idx) => handleMoveBlock(section.id, idx, idx - 1)}
-										onMoveBlockDown={(idx) => handleMoveBlock(section.id, idx, idx + 1)}
-										onEditBlockMeta={(blkId, updates) =>
-											handleEditBlockMeta(section.id, blkId, updates)
-										}
-										onToggleLine={(blkId, lineId) =>
-											handleToggleLine(section.id, blkId, lineId)
-										}
-										onEditLine={(blkId, lineId, text) =>
-											handleEditLine(section.id, blkId, lineId, text)
-										}
-										onMoveLineUp={(blkId, lIdx) =>
-											handleMoveLine(section.id, blkId, lIdx, lIdx - 1)
-										}
-										onMoveLineDown={(blkId, lIdx) =>
-											handleMoveLine(section.id, blkId, lIdx, lIdx + 1)
-										}
-										onDeleteLine={(blkId, lineId) =>
-											handleDeleteLine(section.id, blkId, lineId)
-										}
-										onRevertLine={(blkId, lineId) =>
-											handleRevertLine(section.id, blkId, lineId)
-										}
-										onAddLine={(blkId, text) => handleAddLine(section.id, blkId, text)}
-										onDragStartBlock={(idx) => handleBlockDragStart(section.id, idx)}
-										onDragOverBlock={handleBlockDragOver}
-										onDropBlock={(idx) => handleBlockDrop(section.id, idx)}
-									/>
-								))}
-							</div>
-						) : (
-							<div style={{ color: "#777", fontSize: "0.85rem", fontStyle: "italic", padding: "10px 0" }}>
-								Section is disabled and excluded from the resume.
-							</div>
-						))}
+											isFirst={bIdx === 0}
+											isLast={
+												bIdx ===
+												section.blocks.length - 1
+											}
+											onToggleBlock={(blkId) =>
+												handleToggleBlock(
+													section.id,
+													blkId
+												)
+											}
+											onMoveBlockUp={(idx) =>
+												handleMoveBlock(
+													section.id,
+													idx,
+													idx - 1
+												)
+											}
+											onMoveBlockDown={(idx) =>
+												handleMoveBlock(
+													section.id,
+													idx,
+													idx + 1
+												)
+											}
+											onEditBlockMeta={(blkId, updates) =>
+												handleEditBlockMeta(
+													section.id,
+													blkId,
+													updates
+												)
+											}
+											onToggleLine={(blkId, lineId) =>
+												handleToggleLine(
+													section.id,
+													blkId,
+													lineId
+												)
+											}
+											onEditLine={(blkId, lineId, text) =>
+												handleEditLine(
+													section.id,
+													blkId,
+													lineId,
+													text
+												)
+											}
+											onMoveLineUp={(blkId, lIdx) =>
+												handleMoveLine(
+													section.id,
+													blkId,
+													lIdx,
+													lIdx - 1
+												)
+											}
+											onMoveLineDown={(blkId, lIdx) =>
+												handleMoveLine(
+													section.id,
+													blkId,
+													lIdx,
+													lIdx + 1
+												)
+											}
+											onDeleteLine={(blkId, lineId) =>
+												handleDeleteLine(
+													section.id,
+													blkId,
+													lineId
+												)
+											}
+											onRevertLine={(blkId, lineId) =>
+												handleRevertLine(
+													section.id,
+													blkId,
+													lineId
+												)
+											}
+											onAddLine={(blkId, text) =>
+												handleAddLine(
+													section.id,
+													blkId,
+													text
+												)
+											}
+											onDragStartBlock={(idx) =>
+												handleBlockDragStart(
+													section.id,
+													idx
+												)
+											}
+											onDragOverBlock={
+												handleBlockDragOver
+											}
+											onDropBlock={(idx) =>
+												handleBlockDrop(section.id, idx)
+											}
+										/>
+									))}
+								</div>
+							) : (
+								<div
+									style={{
+										color: "#777",
+										fontSize: "0.85rem",
+										fontStyle: "italic",
+										padding: "10px 0"
+									}}
+								>
+									Section is disabled and excluded from the
+									resume.
+								</div>
+							))}
 					</section>
 				))}
 			</main>

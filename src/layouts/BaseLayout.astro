@@ -157,20 +157,21 @@ const {
 	<body>
 		<div class="site">
 			<slot />
-			<div class="background-shapes" transition:persist="background-shapes">
+			<div
+				class="background-shapes"
+				transition:persist="background-shapes"
+			>
 				<div class="rrect rrect1"></div>
 				<div class="rrect rrect2"></div>
 				<div class="rrect rrect3"></div>
 			</div>
 		</div>
-		{
-			showChat && (
-				<ChatWidget
-					client:only="preact"
-					apiUrl={chatApiUrl}
-					transition:persist="wingman-chat"
-				/>
-			)
-		}
+		{showChat && (
+			<ChatWidget
+				client:only="preact"
+				apiUrl={chatApiUrl}
+				transition:persist="wingman-chat"
+			/>
+		)}
 	</body>
 </html>

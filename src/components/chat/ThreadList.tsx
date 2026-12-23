@@ -38,11 +38,7 @@ export const ThreadList: FunctionalComponent<ThreadListProps> = ({
 	const threads = sortedConversations.value;
 
 	if (threads.length === 0) {
-		return (
-			<div class="chat-thread-empty">
-				No conversations yet.
-			</div>
-		);
+		return <div class="chat-thread-empty">No conversations yet.</div>;
 	}
 
 	return (

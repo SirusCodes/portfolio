@@ -48,41 +48,43 @@ const pageLinks = isBlog
 
 <header class="topbar">
 	<div class="topbar-inner">
-		<a href="/" class="topbar-brand">Darshan Rander</a>
+		<a href="/" class="topbar-brand">
+			Darshan Rander
+		</a>
 
 		<div class="topbar-right">
 			<nav class="topbar-nav" aria-label="Primary navigation">
-				{
-					siteLinks.map((item) => (
-						<a
-							href={item.link}
-							class={item.active ? "active" : undefined}
-							aria-current={item.active ? "page" : undefined}
-						>
-							<span>{item.name}</span>
-						</a>
-					))
-				}
+				{siteLinks.map((item) => (
+					<a
+						href={item.link}
+						class={item.active ? "active" : undefined}
+						aria-current={item.active ? "page" : undefined}
+					>
+						<span>{item.name}</span>
+					</a>
+				))}
 			</nav>
 
 			<div class="topbar-divider" aria-hidden="true"></div>
 
 			<div class="topbar-socials" aria-label="Social links">
-				{
-					socials.map((item) => (
-						<a
-							href={item.link}
-							title={item.title}
-							aria-label={item.label}
-							target={item.link.startsWith("http") ? "_blank" : undefined}
-							rel={
-								item.link.startsWith("http") ? "noopener noreferrer" : undefined
-							}
-						>
-							<i class={item.icon} aria-hidden="true" />
-						</a>
-					))
-				}
+				{socials.map((item) => (
+					<a
+						href={item.link}
+						title={item.title}
+						aria-label={item.label}
+						target={
+							item.link.startsWith("http") ? "_blank" : undefined
+						}
+						rel={
+							item.link.startsWith("http")
+								? "noopener noreferrer"
+								: undefined
+						}
+					>
+						<i class={item.icon} aria-hidden="true" />
+					</a>
+				))}
 			</div>
 
 			<button
@@ -99,49 +101,45 @@ const pageLinks = isBlog
 
 	<div id="mobile-menu" class="mobile-menu" hidden>
 		<nav class="mobile-menu-group" aria-label="Primary navigation">
-			{
-				siteLinks.map((item) => (
-					<a
-						href={item.link}
-						class={item.active ? "active" : undefined}
-						aria-current={item.active ? "page" : undefined}
-					>
-						<span>{item.name}</span>
-					</a>
-				))
-			}
+			{siteLinks.map((item) => (
+				<a
+					href={item.link}
+					class={item.active ? "active" : undefined}
+					aria-current={item.active ? "page" : undefined}
+				>
+					<span>{item.name}</span>
+				</a>
+			))}
 		</nav>
-		{
-			pageLinks.length > 0 && (
-				<>
-					<div class="mobile-menu-divider" aria-hidden="true"></div>
-					<nav class="mobile-menu-group" aria-label="Page navigation">
-						{pageLinks.map((item) => (
-							<a href={item.link}>
-								<span>{item.name}</span>
-							</a>
-						))}
-					</nav>
-				</>
-			)
-		}
+		{pageLinks.length > 0 && (
+			<>
+				<div class="mobile-menu-divider" aria-hidden="true"></div>
+				<nav class="mobile-menu-group" aria-label="Page navigation">
+					{pageLinks.map((item) => (
+						<a href={item.link}>
+							<span>{item.name}</span>
+						</a>
+					))}
+				</nav>
+			</>
+		)}
 		<div class="mobile-menu-divider" aria-hidden="true"></div>
 		<div class="mobile-menu-socials" aria-label="Social links">
-			{
-				socials.map((item) => (
-					<a
-						href={item.link}
-						title={item.title}
-						aria-label={item.label}
-						target={item.link.startsWith("http") ? "_blank" : undefined}
-						rel={
-							item.link.startsWith("http") ? "noopener noreferrer" : undefined
-						}
-					>
-						<i class={item.icon} aria-hidden="true" />
-					</a>
-				))
-			}
+			{socials.map((item) => (
+				<a
+					href={item.link}
+					title={item.title}
+					aria-label={item.label}
+					target={item.link.startsWith("http") ? "_blank" : undefined}
+					rel={
+						item.link.startsWith("http")
+							? "noopener noreferrer"
+							: undefined
+					}
+				>
+					<i class={item.icon} aria-hidden="true" />
+				</a>
+			))}
 		</div>
 	</div>
 </header>
@@ -157,7 +155,8 @@ const pageLinks = isBlog
 		const { signal } = controller;
 
 		const header = document.querySelector<HTMLElement>(".topbar");
-		const btn = document.querySelector<HTMLButtonElement>(".topbar-menu-btn");
+		const btn =
+			document.querySelector<HTMLButtonElement>(".topbar-menu-btn");
 		const icon = btn?.querySelector("i");
 		const menu = document.getElementById("mobile-menu");
 
@@ -168,7 +167,9 @@ const pageLinks = isBlog
 			btn.setAttribute("aria-expanded", String(open));
 			menu.hidden = !open;
 			if (icon) {
-				icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+				icon.className = open
+					? "fa-solid fa-xmark"
+					: "fa-solid fa-bars";
 			}
 		});
 

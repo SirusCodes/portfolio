@@ -18,16 +18,23 @@ Sorry for being lazy but I'm back (at least for now 😉).
 
 Ok back to Flutter and Animations, two of my favourite things in frontend development.
 
-
-
 <div style={{ textAlign: "center" }}>
-  <video width="100%" style={{ maxWidth: "480px" }} autoplay loop muted playsinline controls>
-    <source src="/blog/animating-canvas-in-flutter/videos/animation-full.mp4" type="video/mp4" />
+  <video
+    width="100%"
+    style={{ maxWidth: "480px" }}
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+  >
+    <source
+      src="/blog/animating-canvas-in-flutter/videos/animation-full.mp4"
+      type="video/mp4"
+    />
     Full
   </video>
 </div>
-
-
 
 Last year when I was still interning at a company I was asked to build the above animation. It was an interesting but a bit difficult task as the animation had a lot of moving parts and the data inside (amount) will change, hence I cannot use a video or something like that and video would take more space than code. Let me take you through my thought process of building this.
 
@@ -500,16 +507,23 @@ You can divide when the direction of motion, color, or focus (Object which is an
 
 #### Tracking Main node's motion
 
-
-
 <div style={{ textAlign: "center" }}>
-  <video width="100%" style={{ maxWidth: "480px" }} autoplay loop muted playsinline controls>
-    <source src="/blog/animating-canvas-in-flutter/videos/animation-1.mp4" type="video/mp4" />
+  <video
+    width="100%"
+    style={{ maxWidth: "480px" }}
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+  >
+    <source
+      src="/blog/animating-canvas-in-flutter/videos/animation-1.mp4"
+      type="video/mp4"
+    />
     Full
   </video>
 </div>
-
-
 
 We just need move the center of our main node from center of the screen to the main position where it should be
 
@@ -540,16 +554,23 @@ void paint(Canvas canvas, Size size) {
 
 #### edge lines appear
 
-
-
 <div style={{ textAlign: "center" }}>
-  <video width="100%" style={{ maxWidth: "480px" }} autoplay loop muted playsinline controls>
-    <source src="/blog/animating-canvas-in-flutter/videos/animation-2.mp4" type="video/mp4" />
+  <video
+    width="100%"
+    style={{ maxWidth: "480px" }}
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+  >
+    <source
+      src="/blog/animating-canvas-in-flutter/videos/animation-2.mp4"
+      type="video/mp4"
+    />
     Full
   </video>
 </div>
-
-
 
 The edge lines appear and shifts attention of the user from main head to it. It's very easy, just change opacity from 0 to 1.
 
@@ -567,16 +588,23 @@ We can control the fade in of this with `fadeInEdge.value`.
 
 #### Green color flows from main node to edge lines
 
-
-
 <div style={{ textAlign: "center" }}>
-  <video width="100%" style={{ maxWidth: "480px" }} autoplay loop muted playsinline controls>
-    <source src="/blog/animating-canvas-in-flutter/videos/animation-3.mp4" type="video/mp4" />
+  <video
+    width="100%"
+    style={{ maxWidth: "480px" }}
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+  >
+    <source
+      src="/blog/animating-canvas-in-flutter/videos/animation-3.mp4"
+      type="video/mp4"
+    />
     Full
   </video>
 </div>
-
-
 
 We can see that the color from the outline of main node decreases, to make this we can use `sweepAngle` and decrease it. Before that to make it easier we can have green color outline stacked on dark green color outline by updating our `_paintNode` method.
 
@@ -652,16 +680,23 @@ Noticed that the whole animation is controlled by `edgeFill.value`, it decreased
 
 #### Green color flows from edge lines to children
 
-
-
 <div style={{ textAlign: "center" }}>
-  <video width="100%" style={{ maxWidth: "480px" }} autoplay loop muted playsinline controls>
-    <source src="/blog/animating-canvas-in-flutter/videos/animation-4.mp4" type="video/mp4" />
+  <video
+    width="100%"
+    style={{ maxWidth: "480px" }}
+    autoplay
+    loop
+    muted
+    playsinline
+    controls
+  >
+    <source
+      src="/blog/animating-canvas-in-flutter/videos/animation-4.mp4"
+      type="video/mp4"
+    />
     Full
   </video>
 </div>
-
-
 
 This is exact opposite of what we did in previous step. The edge lines decrease and children node outline increases.
 

@@ -19,7 +19,11 @@ export const parseLatexBold = (text: string): string => {
 	const parts = text.split(/(\*\*.*?\*\*)/g);
 	return parts
 		.map((part) => {
-			if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+			if (
+				part.startsWith("**") &&
+				part.endsWith("**") &&
+				part.length >= 4
+			) {
 				const inner = part.slice(2, -2);
 				return `\\textbf{${latexEscape(inner)}}`;
 			}
@@ -49,7 +53,10 @@ export const buildExperienceLatex = (blocks: ResumeBlock[]): string => {
 					const items =
 						activeLines.length > 0
 							? `\\resumeItemListStart\n${activeLines
-									.map((item) => `\t\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`)
+									.map(
+										(item) =>
+											`\t\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`
+									)
 									.join("\n")}\n\\resumeItemListEnd`
 							: "";
 
@@ -76,23 +83,26 @@ export const buildProjectsLatex = (blocks: ResumeBlock[]): string => {
 				)
 				.join(", ");
 
-			const tagsFormatted = (block.tags ?? []).length > 0
-				? `\\emph{${latexEscape((block.tags ?? []).join(", "))}}`
-				: "";
+			const tagsFormatted =
+				(block.tags ?? []).length > 0
+					? `\\emph{${latexEscape((block.tags ?? []).join(", "))}}`
+					: "";
 
 			const headingMiddle = [linksFormatted, tagsFormatted]
 				.filter(Boolean)
 				.join(" $|$ ");
 
-			const headingPart = headingMiddle
-				? ` $|$ ${headingMiddle}`
-				: "";
+			const headingPart = headingMiddle ? ` $|$ ${headingMiddle}` : "";
 
-			const items = activeLines.length > 0
-				? `\\resumeItemListStart\n${activeLines
-						.map((item) => `\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`)
-						.join("\n")}\n\\resumeItemListEnd`
-				: "";
+			const items =
+				activeLines.length > 0
+					? `\\resumeItemListStart\n${activeLines
+							.map(
+								(item) =>
+									`\t\t\t\\resumeItem{${parseLatexBold(item.text)}}`
+							)
+							.join("\n")}\n\\resumeItemListEnd`
+					: "";
 
 			return `\\resumeProjectHeading{\\textbf{${latexEscape(
 				block.title
@@ -133,17 +143,20 @@ export const generateResumeLatex = (
 	const projectsSection = sections.find((s) => s.id === "projects");
 	const talksSection = sections.find((s) => s.id === "talks");
 
-	const expLatex = experienceSection && experienceSection.selected
-		? buildExperienceLatex(experienceSection.blocks)
-		: "";
+	const expLatex =
+		experienceSection && experienceSection.selected
+			? buildExperienceLatex(experienceSection.blocks)
+			: "";
 
-	const projLatex = projectsSection && projectsSection.selected
-		? buildProjectsLatex(projectsSection.blocks)
-		: "";
+	const projLatex =
+		projectsSection && projectsSection.selected
+			? buildProjectsLatex(projectsSection.blocks)
+			: "";
 
-	const talksLatex = talksSection && talksSection.selected
-		? buildTalksLatex(talksSection.blocks)
-		: "";
+	const talksLatex =
+		talksSection && talksSection.selected
+			? buildTalksLatex(talksSection.blocks)
+			: "";
 
 	let result = baseTemplate;
 
@@ -160,7 +173,10 @@ export const downloadBlob = (
 	filename: string,
 	mimeType: string = "application/octet-stream"
 ): void => {
-	const blob = typeof content === "string" ? new Blob([content], { type: mimeType }) : content;
+	const blob =
+		typeof content === "string"
+			? new Blob([content], { type: mimeType })
+			: content;
 	const url = URL.createObjectURL(blob);
 	const anchor = document.createElement("a");
 	anchor.href = url;
@@ -192,7 +208,10 @@ export const compileLatexToPdf = async (latexCode: string): Promise<Blob> => {
 			}
 		}
 	} catch (e) {
-		console.warn("texlive.net compile attempt failed, trying fallback...", e);
+		console.warn(
+			"texlive.net compile attempt failed, trying fallback...",
+			e
+		);
 	}
 
 	// 2. Try latexonline.cc

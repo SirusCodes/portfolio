@@ -34,10 +34,15 @@ const site = Astro.site!.href.replace(/\/$/, "");
 
 	<section class="blog-hero">
 		<h1>{seriesName}</h1>
-		<p>{posts.length} {posts.length === 1 ? "post" : "posts"} in this series.</p>
+		<p>
+			{posts.length} {posts.length === 1 ? "post" : "posts"} in this
+			series.
+		</p>
 	</section>
 
 	<div class="blog-grid">
-		{posts.map((post) => <PostCard post={post} />)}
+		{posts.map((post) => (
+			<PostCard post={post} />
+		))}
 	</div>
 </BlogLayout>

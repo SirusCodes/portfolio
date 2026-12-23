@@ -8,10 +8,15 @@ const { active } = Astro.props;
 
 <header class="blog-topbar">
 	<div class="blog-brand">
-		<a class="blog-brand-title" href="/blog">Darshan's Blog</a>
+		<a class="blog-brand-title" href="/blog">
+			Darshan's Blog
+		</a>
 	</div>
 	<nav class="blog-subnav" aria-label="Blog taxonomy">
-		<a href="/blog/series" class={active === "series" ? "active" : undefined}>
+		<a
+			href="/blog/series"
+			class={active === "series" ? "active" : undefined}
+		>
 			<span>Series</span>
 		</a>
 		<a href="/blog/tags" class={active === "tags" ? "active" : undefined}>

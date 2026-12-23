@@ -32,8 +32,16 @@ const site = Astro.site!.href.replace(/\/$/, "");
 			placeholder="Search posts by title, topic, or tag..."
 			aria-label="Search blog posts"
 		/>
-		<div class="blog-filter-pills" role="group" aria-label="Filter by category">
-			<button class="blog-filter-btn active" data-filter="all" type="button">
+		<div
+			class="blog-filter-pills"
+			role="group"
+			aria-label="Filter by category"
+		>
+			<button
+				class="blog-filter-btn active"
+				data-filter="all"
+				type="button"
+			>
 				All ({posts.length})
 			</button>
 			<button class="blog-filter-btn" data-filter="tech" type="button">
@@ -46,7 +54,9 @@ const site = Astro.site!.href.replace(/\/$/, "");
 	</div>
 
 	<div id="blog-grid" class="blog-grid">
-		{posts.map((post) => <PostCard post={post} />)}
+		{posts.map((post) => (
+			<PostCard post={post} />
+		))}
 	</div>
 	<p
 		id="blog-empty"
@@ -64,9 +74,8 @@ const site = Astro.site!.href.replace(/\/$/, "");
 		if (!searchInput || searchInput.hasAttribute("data-blog-bound")) return;
 		searchInput.setAttribute("data-blog-bound", "true");
 
-		const filterBtns = document.querySelectorAll<HTMLButtonElement>(
-			".blog-filter-btn"
-		);
+		const filterBtns =
+			document.querySelectorAll<HTMLButtonElement>(".blog-filter-btn");
 		const cards = document.querySelectorAll<HTMLAnchorElement>(
 			"#blog-grid .blog-card"
 		);
@@ -89,7 +98,8 @@ const site = Astro.site!.href.replace(/\/$/, "");
 			cards.forEach((card) => {
 				const cat = card.dataset.category ?? "";
 				const text = card.dataset.search ?? "";
-				const matchesCat = currentFilter === "all" || cat === currentFilter;
+				const matchesCat =
+					currentFilter === "all" || cat === currentFilter;
 				const matchesQuery = !query || text.includes(query);
 				const show = matchesCat && matchesQuery;
 				card.style.display = show ? "" : "none";

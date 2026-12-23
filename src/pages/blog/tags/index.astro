@@ -21,13 +21,11 @@ const site = Astro.site!.href.replace(/\/$/, "");
 	</section>
 
 	<div class="blog-taxonomy-grid">
-		{
-			tags.map((tag) => (
-				<a class="blog-taxonomy-pill" href={`/blog/tags/${tag.slug}/`}>
-					<span>#{tag.name}</span>
-					<span class="blog-taxonomy-count">{tag.posts.length}</span>
-				</a>
-			))
-		}
+		{tags.map((tag) => (
+			<a class="blog-taxonomy-pill" href={`/blog/tags/${tag.slug}/`}>
+				<span>#{tag.name}</span>
+				<span class="blog-taxonomy-count">{tag.posts.length}</span>
+			</a>
+		))}
 	</div>
 </BlogLayout>
