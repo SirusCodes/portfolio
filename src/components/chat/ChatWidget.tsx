@@ -171,6 +171,20 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 		}
 	}, [open]);
 
+	// Keep open popover in the top layer after Astro View Transitions DOM swaps
+	useEffect(() => {
+		const handleAfterSwap = () => {
+			const dialog = dialogRef.current;
+			if (isWidgetOpen.value && dialog && !dialog.matches(":popover-open")) {
+				dialog.showPopover?.();
+			}
+		};
+
+		document.addEventListener("astro:after-swap", handleAfterSwap);
+		return () =>
+			document.removeEventListener("astro:after-swap", handleAfterSwap);
+	}, []);
+
 	// Listen to Astro island openChat() calls via CustomEvent
 	useEffect(() => {
 		const handleOpenEvent = (event: Event) => {

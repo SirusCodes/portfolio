@@ -57,53 +57,60 @@ const site = Astro.site!.href.replace(/\/$/, "");
 </BlogLayout>
 
 <script>
-	const searchInput = document.getElementById(
-		"blog-search"
-	) as HTMLInputElement | null;
-	const filterBtns = document.querySelectorAll<HTMLButtonElement>(
-		".blog-filter-btn"
-	);
-	const cards = document.querySelectorAll<HTMLAnchorElement>("#blog-grid .blog-card");
-	const emptyMsg = document.getElementById("blog-empty");
+	document.addEventListener("astro:page-load", () => {
+		const searchInput = document.getElementById(
+			"blog-search"
+		) as HTMLInputElement | null;
+		if (!searchInput || searchInput.hasAttribute("data-blog-bound")) return;
+		searchInput.setAttribute("data-blog-bound", "true");
 
-	let currentFilter = "all";
+		const filterBtns = document.querySelectorAll<HTMLButtonElement>(
+			".blog-filter-btn"
+		);
+		const cards = document.querySelectorAll<HTMLAnchorElement>(
+			"#blog-grid .blog-card"
+		);
+		const emptyMsg = document.getElementById("blog-empty");
 
-	const params = new URLSearchParams(window.location.search);
-	const initialCat = params.get("category");
-	if (initialCat === "tech" || initialCat === "diary") {
-		currentFilter = initialCat;
-		filterBtns.forEach((b) => {
-			b.classList.toggle("active", b.dataset.filter === initialCat);
-		});
-	}
+		let currentFilter = "all";
 
-	function applyFilters() {
-		const query = (searchInput?.value ?? "").trim().toLowerCase();
-		let visible = 0;
-		cards.forEach((card) => {
-			const cat = card.dataset.category ?? "";
-			const text = card.dataset.search ?? "";
-			const matchesCat = currentFilter === "all" || cat === currentFilter;
-			const matchesQuery = !query || text.includes(query);
-			const show = matchesCat && matchesQuery;
-			card.style.display = show ? "" : "none";
-			if (show) visible++;
-		});
-		if (emptyMsg) {
-			emptyMsg.style.display = visible === 0 ? "block" : "none";
+		const params = new URLSearchParams(window.location.search);
+		const initialCat = params.get("category");
+		if (initialCat === "tech" || initialCat === "diary") {
+			currentFilter = initialCat;
+			filterBtns.forEach((b) => {
+				b.classList.toggle("active", b.dataset.filter === initialCat);
+			});
 		}
-	}
 
-	searchInput?.addEventListener("input", applyFilters);
+		function applyFilters() {
+			const query = (searchInput?.value ?? "").trim().toLowerCase();
+			let visible = 0;
+			cards.forEach((card) => {
+				const cat = card.dataset.category ?? "";
+				const text = card.dataset.search ?? "";
+				const matchesCat = currentFilter === "all" || cat === currentFilter;
+				const matchesQuery = !query || text.includes(query);
+				const show = matchesCat && matchesQuery;
+				card.style.display = show ? "" : "none";
+				if (show) visible++;
+			});
+			if (emptyMsg) {
+				emptyMsg.style.display = visible === 0 ? "block" : "none";
+			}
+		}
 
-	filterBtns.forEach((btn) => {
-		btn.addEventListener("click", () => {
-			filterBtns.forEach((b) => b.classList.remove("active"));
-			btn.classList.add("active");
-			currentFilter = btn.dataset.filter ?? "all";
-			applyFilters();
+		searchInput.addEventListener("input", applyFilters);
+
+		filterBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				filterBtns.forEach((b) => b.classList.remove("active"));
+				btn.classList.add("active");
+				currentFilter = btn.dataset.filter ?? "all";
+				applyFilters();
+			});
 		});
-	});
 
-	applyFilters();
+		applyFilters();
+	});
 </script>

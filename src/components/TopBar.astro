@@ -123,47 +123,81 @@ const pageLinks = isBlog
 <script>
 	import { $isNavOpen } from "../stores";
 
-	const header = document.querySelector<HTMLElement>(".topbar");
-	const btn = document.querySelector<HTMLButtonElement>(".topbar-menu-btn");
-	const icon = btn?.querySelector("i");
-	const menu = document.getElementById("mobile-menu");
+	let cleanupTopBar: (() => void) | undefined;
 
-	$isNavOpen.subscribe((open) => {
-		if (!btn || !menu) return;
-		btn.setAttribute("aria-expanded", String(open));
-		menu.hidden = !open;
-		if (icon) {
-			icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
-		}
-	});
+	function initTopBar() {
+		cleanupTopBar?.();
+		const controller = new AbortController();
+		const { signal } = controller;
 
-	btn?.addEventListener("click", () => {
-		$isNavOpen.set(!$isNavOpen.get());
-	});
+		const header = document.querySelector<HTMLElement>(".topbar");
+		const btn = document.querySelector<HTMLButtonElement>(".topbar-menu-btn");
+		const icon = btn?.querySelector("i");
+		const menu = document.getElementById("mobile-menu");
 
-	menu?.querySelectorAll("a").forEach((link) => {
-		link.addEventListener("click", () => {
-			$isNavOpen.set(false);
+		$isNavOpen.set(false);
+
+		const unsubscribe = $isNavOpen.subscribe((open) => {
+			if (!btn || !menu) return;
+			btn.setAttribute("aria-expanded", String(open));
+			menu.hidden = !open;
+			if (icon) {
+				icon.className = open ? "fa-solid fa-xmark" : "fa-solid fa-bars";
+			}
 		});
-	});
 
-	document.addEventListener("keydown", (e) => {
-		if (e.key === "Escape" && $isNavOpen.get()) {
-			$isNavOpen.set(false);
-			btn?.focus();
-		}
-	});
+		btn?.addEventListener(
+			"click",
+			() => {
+				$isNavOpen.set(!$isNavOpen.get());
+			},
+			{ signal }
+		);
 
-	document.addEventListener("click", (e) => {
-		if (
-			$isNavOpen.get() &&
-			header &&
-			e.target instanceof Node &&
-			!header.contains(e.target)
-		) {
-			$isNavOpen.set(false);
-		}
-	});
+		menu?.querySelectorAll("a").forEach((link) => {
+			link.addEventListener(
+				"click",
+				() => {
+					$isNavOpen.set(false);
+				},
+				{ signal }
+			);
+		});
+
+		document.addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key === "Escape" && $isNavOpen.get()) {
+					$isNavOpen.set(false);
+					btn?.focus();
+				}
+			},
+			{ signal }
+		);
+
+		document.addEventListener(
+			"click",
+			(e) => {
+				if (
+					$isNavOpen.get() &&
+					header &&
+					e.target instanceof Node &&
+					!header.contains(e.target)
+				) {
+					$isNavOpen.set(false);
+				}
+			},
+			{ signal }
+		);
+
+		cleanupTopBar = () => {
+			controller.abort();
+			unsubscribe();
+		};
+	}
+
+	document.addEventListener("astro:page-load", initTopBar);
+	document.addEventListener("astro:before-swap", () => cleanupTopBar?.());
 </script>
 
 <style>

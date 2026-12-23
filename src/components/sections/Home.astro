@@ -23,13 +23,17 @@
 <script>
 	import { openChat } from "../../store/uiStore";
 
-	document
-		.querySelectorAll<HTMLButtonElement>("[data-open-chat]")
-		.forEach((btn) => {
-			btn.addEventListener("click", () => {
-				openChat();
+	document.addEventListener("astro:page-load", () => {
+		document
+			.querySelectorAll<HTMLButtonElement>("[data-open-chat]")
+			.forEach((btn) => {
+				if (btn.hasAttribute("data-chat-bound")) return;
+				btn.setAttribute("data-chat-bound", "true");
+				btn.addEventListener("click", () => {
+					openChat();
+				});
 			});
-		});
+	});
 </script>
 
 <style>

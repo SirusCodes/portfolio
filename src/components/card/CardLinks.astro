@@ -36,14 +36,18 @@ const { links } = Astro.props;
 <script>
 	import { openChat } from "../../store/uiStore";
 
-	document
-		.querySelectorAll<HTMLAnchorElement>("a[data-open-chat-link]")
-		.forEach((link) => {
-			link.addEventListener("click", (e) => {
-				e.preventDefault();
-				openChat();
+	document.addEventListener("astro:page-load", () => {
+		document
+			.querySelectorAll<HTMLAnchorElement>("a[data-open-chat-link]")
+			.forEach((link) => {
+				if (link.hasAttribute("data-chat-bound")) return;
+				link.setAttribute("data-chat-bound", "true");
+				link.addEventListener("click", (e) => {
+					e.preventDefault();
+					openChat();
+				});
 			});
-		});
+	});
 </script>
 
 <style>

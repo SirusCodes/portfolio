@@ -30,12 +30,16 @@ import ImageLightbox from "../components/ImageLightbox.astro";
 <script>
 	import { openLightbox } from "../store/uiStore";
 
-	// Wire up all [data-lightbox] images to open the lightbox
-	document
-		.querySelectorAll<HTMLImageElement>("img[data-lightbox]")
-		.forEach((img) => {
-			img.addEventListener("click", () => {
-				openLightbox(img.src, img.alt);
+	document.addEventListener("astro:page-load", () => {
+		// Wire up all [data-lightbox] images to open the lightbox
+		document
+			.querySelectorAll<HTMLImageElement>("img[data-lightbox]")
+			.forEach((img) => {
+				if (img.hasAttribute("data-lightbox-bound")) return;
+				img.setAttribute("data-lightbox-bound", "true");
+				img.addEventListener("click", () => {
+					openLightbox(img.src, img.alt);
+				});
 			});
-		});
+	});
 </script>

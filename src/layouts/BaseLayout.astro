@@ -1,6 +1,7 @@
 ---
 import "../styles/styles.css";
 import "../styles/chat.css";
+import { ClientRouter } from "astro:transitions";
 import { ChatWidget } from "../components/chat/ChatWidget";
 
 interface Props {
@@ -150,17 +151,26 @@ const {
 			href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
 		/>
 		<slot name="head" />
+		<ClientRouter />
 	</head>
 
 	<body>
 		<div class="site">
 			<slot />
-			<div class="background-shapes">
+			<div class="background-shapes" transition:persist="background-shapes">
 				<div class="rrect rrect1"></div>
 				<div class="rrect rrect2"></div>
 				<div class="rrect rrect3"></div>
 			</div>
 		</div>
-		{showChat && <ChatWidget client:only="preact" apiUrl={chatApiUrl} />}
+		{
+			showChat && (
+				<ChatWidget
+					client:only="preact"
+					apiUrl={chatApiUrl}
+					transition:persist="wingman-chat"
+				/>
+			)
+		}
 	</body>
 </html>

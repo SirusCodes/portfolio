@@ -7,7 +7,9 @@
 ---
 
 <dialog class="lightbox-dialog" id="image-lightbox">
-	<button class="lightbox-close" aria-label="Close lightbox">&times;</button>
+	<button class="lightbox-close" aria-label="Close lightbox">
+		&times;
+	</button>
 	<div class="lightbox-content">
 		<img id="lightbox-img" src="" alt="" />
 	</div>
@@ -16,77 +18,108 @@
 <script>
 	import { $lightboxState, closeLightbox } from "../store/uiStore";
 
-	const dialog = document.getElementById(
-		"image-lightbox"
-	) as HTMLDialogElement;
-	const img = document.getElementById("lightbox-img") as HTMLImageElement;
-	const closeBtn = dialog.querySelector(".lightbox-close")!;
+	let cleanupLightbox: (() => void) | undefined;
 
-	let scale = 1;
-	let isDragging = false;
-	let startX = 0;
-	let startY = 0;
-	let translateX = 0;
-	let translateY = 0;
+	function initLightbox() {
+		cleanupLightbox?.();
+		const dialog = document.getElementById(
+			"image-lightbox"
+		) as HTMLDialogElement | null;
+		const img = document.getElementById(
+			"lightbox-img"
+		) as HTMLImageElement | null;
+		const closeBtn = dialog?.querySelector(".lightbox-close");
+		if (!dialog || !img || !closeBtn) return;
 
-	$lightboxState.subscribe((state) => {
-		if (state) {
-			img.src = state.src;
-			img.alt = state.alt;
-			scale = 1;
-			translateX = 0;
-			translateY = 0;
-			img.style.transform = `scale(1) translate(0px, 0px)`;
-			if (!dialog.open) {
-				dialog.showModal();
-			}
-		} else {
-			if (dialog.open) {
+		const controller = new AbortController();
+		const { signal } = controller;
+
+		let scale = 1;
+		let isDragging = false;
+		let startX = 0;
+		let startY = 0;
+		let translateX = 0;
+		let translateY = 0;
+
+		const unsubscribe = $lightboxState.subscribe((state) => {
+			if (state) {
+				img.src = state.src;
+				img.alt = state.alt;
+				scale = 1;
+				translateX = 0;
+				translateY = 0;
+				img.style.transform = `scale(1) translate(0px, 0px)`;
+				if (!dialog.open) {
+					dialog.showModal();
+				}
+			} else if (dialog.open) {
 				dialog.close();
 			}
-		}
-	});
+		});
 
-	closeBtn.addEventListener("click", () => closeLightbox());
+		closeBtn.addEventListener("click", () => closeLightbox(), { signal });
 
-	// Close on backdrop click (native dialog gives us this with ::backdrop)
-	dialog.addEventListener("click", (e) => {
-		if (e.target === dialog) closeLightbox();
-	});
+		dialog.addEventListener(
+			"click",
+			(e) => {
+				if (e.target === dialog) closeLightbox();
+			},
+			{ signal }
+		);
 
-	// Sync state when dialog closes natively (e.g. via Escape key)
-	dialog.addEventListener("close", () => {
-		closeLightbox();
-	});
+		dialog.addEventListener("close", () => closeLightbox(), { signal });
 
-	// Zoom with scroll wheel
-	dialog.addEventListener("wheel", (e) => {
-		e.preventDefault();
-		const delta = e.deltaY > 0 ? -0.15 : 0.15;
-		scale = Math.min(Math.max(0.5, scale + delta), 5);
-		img.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
-	});
+		dialog.addEventListener(
+			"wheel",
+			(e) => {
+				e.preventDefault();
+				const delta = e.deltaY > 0 ? -0.15 : 0.15;
+				scale = Math.min(Math.max(0.5, scale + delta), 5);
+				img.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+			},
+			{ signal }
+		);
 
-	// Pan with drag
-	img.addEventListener("mousedown", (e) => {
-		if (scale <= 1) return;
-		isDragging = true;
-		startX = e.clientX - translateX;
-		startY = e.clientY - translateY;
-		img.style.cursor = "grabbing";
-	});
+		img.addEventListener(
+			"mousedown",
+			(e) => {
+				if (scale <= 1) return;
+				isDragging = true;
+				startX = e.clientX - translateX;
+				startY = e.clientY - translateY;
+				img.style.cursor = "grabbing";
+			},
+			{ signal }
+		);
 
-	window.addEventListener("mousemove", (e) => {
-		if (!isDragging) return;
-		translateX = e.clientX - startX;
-		translateY = e.clientY - startY;
-		img.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
-	});
+		window.addEventListener(
+			"mousemove",
+			(e) => {
+				if (!isDragging) return;
+				translateX = e.clientX - startX;
+				translateY = e.clientY - startY;
+				img.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+			},
+			{ signal }
+		);
 
-	window.addEventListener("mouseup", () => {
-		isDragging = false;
-		img.style.cursor = scale > 1 ? "grab" : "zoom-in";
-	});
+		window.addEventListener(
+			"mouseup",
+			() => {
+				isDragging = false;
+				img.style.cursor = scale > 1 ? "grab" : "zoom-in";
+			},
+			{ signal }
+		);
+
+		cleanupLightbox = () => {
+			controller.abort();
+			unsubscribe();
+		};
+	}
+
+	document.addEventListener("astro:page-load", initLightbox);
+	document.addEventListener("astro:before-swap", () => cleanupLightbox?.());
 </script>
 
 <style>

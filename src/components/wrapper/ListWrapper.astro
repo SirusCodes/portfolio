@@ -133,47 +133,58 @@ const { id, hasMore, buttonText } = Astro.props;
 <script>
 	import { $sectionStates, toggleSection } from "../../store/uiStore";
 
-	const toggles = document.querySelectorAll(".view-all-btn");
-	toggles.forEach((btn) => {
-		if (btn.hasAttribute("data-bound")) return;
-		btn.setAttribute("data-bound", "true");
-		const id = btn.getAttribute("data-wrapper-id")!;
-		const defaultText = btn.getAttribute("data-button-text");
-		const wrapper = document.getElementById(`${id}-wrapper`);
-		const fade = document.getElementById(`${id}-fade`);
+	const unsubscribers: Array<() => void> = [];
 
-		if (wrapper && fade && btn) {
-			const icon = btn.querySelector(".btn-icon") as HTMLElement | null;
+	function initListWrappers() {
+		const toggles = document.querySelectorAll(".view-all-btn");
+		toggles.forEach((btn) => {
+			if (btn.hasAttribute("data-bound")) return;
+			btn.setAttribute("data-bound", "true");
+			const id = btn.getAttribute("data-wrapper-id")!;
+			const defaultText = btn.getAttribute("data-button-text");
+			const wrapper = document.getElementById(`${id}-wrapper`);
+			const fade = document.getElementById(`${id}-fade`);
 
-			btn.addEventListener("click", () => {
-				toggleSection(id);
-			});
+			if (wrapper && fade && btn) {
+				const icon = btn.querySelector(".btn-icon") as HTMLElement | null;
 
-			const supportsInterpolateSize = CSS.supports(
-				"interpolate-size",
-				"allow-keywords"
-			);
+				btn.addEventListener("click", () => {
+					toggleSection(id);
+				});
 
-			$sectionStates.subscribe((states) => {
-				const expanded = states[id] || false;
-				btn.setAttribute("aria-expanded", String(expanded));
-				wrapper.classList.toggle("is-expanded", expanded);
-				if (expanded) {
-					if (!supportsInterpolateSize) {
-						wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+				const supportsInterpolateSize = CSS.supports(
+					"interpolate-size",
+					"allow-keywords"
+				);
+
+				const unsub = $sectionStates.subscribe((states) => {
+					const expanded = states[id] || false;
+					btn.setAttribute("aria-expanded", String(expanded));
+					wrapper.classList.toggle("is-expanded", expanded);
+					if (expanded) {
+						if (!supportsInterpolateSize) {
+							wrapper.style.maxHeight = wrapper.scrollHeight + "px";
+						}
+						fade.style.opacity = "0";
+						btn.firstChild!.textContent = "Show Less ";
+						if (icon) icon.style.transform = "rotate(180deg)";
+					} else {
+						if (!supportsInterpolateSize) {
+							wrapper.style.maxHeight = "";
+						}
+						fade.style.opacity = "1";
+						btn.firstChild!.textContent = defaultText + " ";
+						if (icon) icon.style.transform = "rotate(0deg)";
 					}
-					fade.style.opacity = "0";
-					btn.firstChild!.textContent = "Show Less ";
-					if (icon) icon.style.transform = "rotate(180deg)";
-				} else {
-					if (!supportsInterpolateSize) {
-						wrapper.style.maxHeight = "";
-					}
-					fade.style.opacity = "1";
-					btn.firstChild!.textContent = defaultText + " ";
-					if (icon) icon.style.transform = "rotate(0deg)";
-				}
-			});
-		}
+				});
+				unsubscribers.push(unsub);
+			}
+		});
+	}
+
+	document.addEventListener("astro:page-load", initListWrappers);
+	document.addEventListener("astro:before-swap", () => {
+		unsubscribers.forEach((unsub) => unsub());
+		unsubscribers.length = 0;
 	});
 </script>
