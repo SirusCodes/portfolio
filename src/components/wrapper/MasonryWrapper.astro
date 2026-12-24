@@ -11,7 +11,6 @@ const { id, hasMore, buttonText } = Astro.props;
 
 <div class="masonry-wrapper" id={`${id}-wrapper`}>
 	<Masonry
-		client:load
 		breakpointCols={{ default: 2, 900: 1 }}
 		class="masonry-grid"
 		columnClass="masonry-col"
@@ -21,26 +20,29 @@ const { id, hasMore, buttonText } = Astro.props;
 	{hasMore && <div class="fade-overlay" id={`${id}-fade`} />}
 </div>
 
-{
-	hasMore && (
-		<button
-			class="view-all-btn"
-			data-wrapper-id={id}
-			data-button-text={buttonText}
-		>
-			{buttonText}
-			<i class="fas fa-chevron-down btn-icon" />
-		</button>
-	)
-}
+{hasMore && (
+	<button
+		class="view-all-btn"
+		data-wrapper-id={id}
+		data-button-text={buttonText}
+		aria-expanded="false"
+	>
+		{buttonText}
+		<i class="fas fa-chevron-down btn-icon" />
+	</button>
+)}
 
 <style>
 	.masonry-wrapper {
 		position: relative;
 		width: 80%;
-		max-height: 900px;
+		block-size: 900px;
 		overflow: hidden;
-		transition: max-height 0.6s ease;
+		transition: block-size 0.6s ease;
+	}
+
+	.masonry-wrapper.is-expanded {
+		block-size: auto;
 	}
 
 	:global(.masonry-grid) {
@@ -104,7 +106,35 @@ const { id, hasMore, buttonText } = Astro.props;
 	@media screen and (max-width: 900px) {
 		.masonry-wrapper {
 			width: 90%;
-			max-height: 1500px;
+			block-size: 1500px;
+		}
+
+		.masonry-wrapper.is-expanded {
+			block-size: auto;
+		}
+	}
+
+	@supports not (interpolate-size: allow-keywords) {
+		.masonry-wrapper {
+			block-size: auto;
+			max-height: 900px;
+			transition: max-height 0.6s ease;
+		}
+
+		@media screen and (max-width: 900px) {
+			.masonry-wrapper {
+				block-size: auto;
+				max-height: 1500px;
+			}
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.masonry-wrapper,
+		.fade-overlay,
+		.view-all-btn,
+		.btn-icon {
+			transition: none;
 		}
 	}
 </style>
@@ -112,36 +142,61 @@ const { id, hasMore, buttonText } = Astro.props;
 <script>
 	import { $sectionStates, toggleSection } from "../../store/uiStore";
 
-	const toggles = document.querySelectorAll(".view-all-btn");
-	toggles.forEach((btn) => {
-		if (btn.hasAttribute("data-bound")) return;
-		btn.setAttribute("data-bound", "true");
-		const id = btn.getAttribute("data-wrapper-id")!;
-		const defaultText = btn.getAttribute("data-button-text");
-		const wrapper = document.getElementById(`${id}-wrapper`);
-		const fade = document.getElementById(`${id}-fade`);
+	const unsubscribers: Array<() => void> = [];
 
-		if (wrapper && fade && btn) {
-			const icon = btn.querySelector(".btn-icon") as HTMLElement | null;
+	function initMasonryWrappers() {
+		const toggles = document.querySelectorAll(".view-all-btn");
+		toggles.forEach((btn) => {
+			if (btn.hasAttribute("data-bound")) return;
+			btn.setAttribute("data-bound", "true");
+			const id = btn.getAttribute("data-wrapper-id")!;
+			const defaultText = btn.getAttribute("data-button-text");
+			const wrapper = document.getElementById(`${id}-wrapper`);
+			const fade = document.getElementById(`${id}-fade`);
 
-			btn.addEventListener("click", () => {
-				toggleSection(id);
-			});
+			if (wrapper && fade && btn) {
+				const icon = btn.querySelector(
+					".btn-icon"
+				) as HTMLElement | null;
 
-			$sectionStates.subscribe((states) => {
-				const expanded = states[id] || false;
-				if (expanded) {
-					wrapper.style.maxHeight = wrapper.scrollHeight + "px";
-					fade.style.opacity = "0";
-					btn.firstChild!.textContent = "Show Less ";
-					if (icon) icon.style.transform = "rotate(180deg)";
-				} else {
-					wrapper.style.maxHeight = "";
-					fade.style.opacity = "1";
-					btn.firstChild!.textContent = defaultText + " ";
-					if (icon) icon.style.transform = "rotate(0deg)";
-				}
-			});
-		}
+				btn.addEventListener("click", () => {
+					toggleSection(id);
+				});
+
+				const supportsInterpolateSize = CSS.supports(
+					"interpolate-size",
+					"allow-keywords"
+				);
+
+				const unsub = $sectionStates.subscribe((states) => {
+					const expanded = states[id] || false;
+					btn.setAttribute("aria-expanded", String(expanded));
+					wrapper.classList.toggle("is-expanded", expanded);
+					if (expanded) {
+						if (!supportsInterpolateSize) {
+							wrapper.style.maxHeight =
+								wrapper.scrollHeight + "px";
+						}
+						fade.style.opacity = "0";
+						btn.firstChild!.textContent = "Show Less ";
+						if (icon) icon.style.transform = "rotate(180deg)";
+					} else {
+						if (!supportsInterpolateSize) {
+							wrapper.style.maxHeight = "";
+						}
+						fade.style.opacity = "1";
+						btn.firstChild!.textContent = defaultText + " ";
+						if (icon) icon.style.transform = "rotate(0deg)";
+					}
+				});
+				unsubscribers.push(unsub);
+			}
+		});
+	}
+
+	document.addEventListener("astro:page-load", initMasonryWrappers);
+	document.addEventListener("astro:before-swap", () => {
+		unsubscribers.forEach((unsub) => unsub());
+		unsubscribers.length = 0;
 	});
 </script>

@@ -1,5 +1,5 @@
 /**
- * Inline telemetry display component with elegant styling
+ * Inline telemetry display component
  */
 
 import type { FunctionalComponent } from "preact";
@@ -20,36 +20,32 @@ export const TelemetryBlock: FunctionalComponent<TelemetryBlockProps> = ({
 	isStreaming = false,
 	status
 }) => {
-	// Show live status during streaming
 	if (isStreaming) {
 		const getStatusText = (): string => {
 			switch (status) {
 				case "received_prompt":
 					return "Thinking...";
 				case "calling_tool":
-					return toolName
-						? `🔧 Using ${toolName}`
-						: "🔧 Using tool...";
+					return toolName ? `Using ${toolName}` : "Using tool...";
 				case "generating":
-					return "✨ Generating response...";
+					return "Generating...";
 				case "processing":
-					return "⚙️ Processing...";
+					return "Processing...";
 				default:
-					return "💭 Thinking...";
+					return "Thinking...";
 			}
 		};
 
 		return (
-			<div class="chat-telemetry streaming">
+			<div class="chat-telemetry streaming" aria-live="polite">
 				<div class="telemetry-status">
-					<span class="status-pulse"></span>
+					<span class="status-pulse" aria-hidden="true"></span>
 					<span class="status-text">{getStatusText()}</span>
 				</div>
 			</div>
 		);
 	}
 
-	// Don't show telemetry block if no data
 	if (!tokens && !isCached && !toolName) {
 		return null;
 	}
@@ -59,30 +55,24 @@ export const TelemetryBlock: FunctionalComponent<TelemetryBlockProps> = ({
 
 	return (
 		<div class="chat-telemetry">
-			{/* Cache hit indicator - only show if cached */}
 			{isCached && (
-				<span class="telemetry-badge cache-hit">⚡ Cached</span>
+				<span class="telemetry-badge cache-hit">
+					<i class="fa-solid fa-bolt" aria-hidden="true" /> Cached
+				</span>
 			)}
 
-			{/* Tool name if present */}
 			{toolName && (
-				<span class="telemetry-badge tool-used">🔧 {toolName}</span>
+				<span class="telemetry-badge tool-used">
+					<i class="fa-solid fa-wrench" aria-hidden="true" />{" "}
+					{toolName}
+				</span>
 			)}
 
-			{/* Token counts with icons */}
-			{tokens && (
-				<div class="telemetry-tokens">
-					{inputTokens > 0 && (
-						<span class="token-count input">
-							Input Tokens: {inputTokens.toLocaleString()},
-						</span>
-					)}
-					{outputTokens > 0 && (
-						<span class="token-count output">
-							Output Tokens: {outputTokens.toLocaleString()}
-						</span>
-					)}
-				</div>
+			{tokens && (inputTokens > 0 || outputTokens > 0) && (
+				<span class="token-count">
+					{inputTokens.toLocaleString()} in ·{" "}
+					{outputTokens.toLocaleString()} out
+				</span>
 			)}
 		</div>
 	);

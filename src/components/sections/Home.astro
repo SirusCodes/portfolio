@@ -1,17 +1,39 @@
 ---
-
 ---
 
 <section id="home">
 	<div>
 		<h1>Darshan Rander</h1>
 		<h2>Software Developer</h2>
-		<button onclick="window.location.href='/chat'" class="chat-btn">
+		<button type="button" class="chat-btn" data-open-chat>
 			Chat with my Wingman
 		</button>
 	</div>
-	<img height="auto" width="30%" src="darshan-min.jpg" alt="Darshan Rander" />
+	<img
+		width="480"
+		height="480"
+		fetchpriority="high"
+		decoding="async"
+		src="/darshan-min.jpg"
+		alt="Darshan Rander"
+	/>
 </section>
+
+<script>
+	import { openChat } from "../../store/uiStore";
+
+	document.addEventListener("astro:page-load", () => {
+		document
+			.querySelectorAll<HTMLButtonElement>("[data-open-chat]")
+			.forEach((btn) => {
+				if (btn.hasAttribute("data-chat-bound")) return;
+				btn.setAttribute("data-chat-bound", "true");
+				btn.addEventListener("click", () => {
+					openChat();
+				});
+			});
+	});
+</script>
 
 <style>
 	.chat-btn {
@@ -54,6 +76,7 @@
 
 	#home img {
 		width: 30%;
+		height: auto;
 		border-radius: 50%;
 	}
 

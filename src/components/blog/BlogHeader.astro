@@ -1,0 +1,51 @@
+---
+interface Props {
+	active?: "all" | "tech" | "diary" | "series" | "tags";
+}
+
+const { active } = Astro.props;
+---
+
+<header class="blog-topbar">
+	<div class="blog-brand">
+		<a class="blog-brand-title" href="/blog">
+			Darshan's Blog
+		</a>
+	</div>
+	<nav class="blog-subnav" aria-label="Blog taxonomy">
+		<a
+			href="/blog/series"
+			class={active === "series" ? "active" : undefined}
+		>
+			<span>Series</span>
+		</a>
+		<a href="/blog/tags" class={active === "tags" ? "active" : undefined}>
+			<span>Tags</span>
+		</a>
+	</nav>
+</header>
+
+<style>
+	.blog-subnav {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+	}
+
+	.blog-subnav a {
+		font-size: 0.92rem;
+		font-weight: 500;
+		text-decoration: none;
+		color: rgba(255, 255, 255, 0.62);
+		transition: color 0.2s ease;
+	}
+
+	.blog-subnav a span {
+		color: inherit;
+	}
+
+	.blog-subnav a:hover,
+	.blog-subnav a.active {
+		color: var(--accent-color);
+	}
+</style>

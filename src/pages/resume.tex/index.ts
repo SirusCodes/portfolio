@@ -46,7 +46,10 @@ const buildExperience = () => {
 			const roles = data.roles
 				.map((role) => {
 					const bullets = role.description
-						.map((item: string) => `\t\t\t\\resumeItem{${parseLatexBold(latexEscape(item))}}`)
+						.map(
+							(item: string) =>
+								`\t\t\t\\resumeItem{${parseLatexBold(latexEscape(item))}}`
+						)
 						.join("\n");
 					return `\\resumeRoleSubheading{${latexEscape(role.position)}}{${latexEscape(role.years)}}
 \t\t\\resumeItemListStart
@@ -83,7 +86,10 @@ const buildProjects = () => {
 			)}}{${latexEscape(data.timeline ?? "")}}
           \\resumeItemListStart
 		  	${data.description
-				.map((item: string) => `\\resumeItem{${parseLatexBold(latexEscape(item))}}`)
+				.map(
+					(item: string) =>
+						`\\resumeItem{${parseLatexBold(latexEscape(item))}}`
+				)
 				.join("\n")}
           \\resumeItemListEnd`;
 		})

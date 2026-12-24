@@ -11,17 +11,15 @@ const hasMore = talks.length > 4;
 	<h1>Talks</h1>
 
 	<MasonryWrapper id="talks" hasMore={hasMore} buttonText="View All Talks">
-		{
-			talks.map((talk) => (
-				<div class="masonry-item">
-					<TalkListItem
-						title={talk.data.title}
-						event={talk.data.event}
-						image={talk.data.image}
-						links={talk.data.links}
-					/>
-				</div>
-			))
-		}
+		{talks.map((talk) => (
+			<div class="masonry-item">
+				<TalkListItem
+					title={talk.data.title}
+					event={talk.data.event}
+					image={talk.data.image}
+					links={talk.data.links}
+				/>
+			</div>
+		))}
 	</MasonryWrapper>
 </section>

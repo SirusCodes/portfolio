@@ -15,16 +15,14 @@ const hasMore = experience.length > 3;
 		hasMore={hasMore}
 		buttonText="View All Experiences"
 	>
-		{
-			experience.map((item) => (
-				<ExperienceListItem
-					roles={item.data.roles}
-					name={item.data.name}
-					timeline={item.data.timeline}
-					image={item.data.image}
-					link={item.data.link}
-				/>
-			))
-		}
+		{experience.map((item) => (
+			<ExperienceListItem
+				roles={item.data.roles}
+				name={item.data.name}
+				timeline={item.data.timeline}
+				image={item.data.image}
+				link={item.data.link}
+			/>
+		))}
 	</ListWrapper>
 </section>

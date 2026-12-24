@@ -15,18 +15,16 @@ const hasMore = projects.length > 4;
 		hasMore={hasMore}
 		buttonText="View All Projects"
 	>
-		{
-			projects.map((item) => (
-				<div class="masonry-item">
-					<ProjectListItem
-						name={item.data.name}
-						tags={item.data.tags}
-						image={item.data.image}
-						links={item.data.links ?? []}
-						description={item.data.description}
-					/>
-				</div>
-			))
-		}
+		{projects.map((item) => (
+			<div class="masonry-item">
+				<ProjectListItem
+					name={item.data.name}
+					tags={item.data.tags}
+					image={item.data.image}
+					links={item.data.links ?? []}
+					description={item.data.description}
+				/>
+			</div>
+		))}
 	</MasonryWrapper>
 </section>

@@ -1,0 +1,24 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+	headings: MarkdownHeading[];
+	open?: boolean;
+	class?: string;
+}
+
+const { headings, open = false, class: className } = Astro.props;
+---
+
+<details class:list={["blog-toc", className]} open={open}>
+	<summary>On this page</summary>
+	<ul>
+		{headings.map((h) => (
+			<li style={`padding-left: ${(h.depth - 1) * 12}px;`}>
+				<a href={`#${h.slug}`} title={h.text}>
+					{h.text}
+				</a>
+			</li>
+		))}
+	</ul>
+</details>

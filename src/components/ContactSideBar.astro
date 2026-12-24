@@ -29,18 +29,16 @@ const data = [
 
 <div class="contact-block">
 	<div class="contact">
-		{
-			data.map((item, index) => (
-				<a
-					title={item.title}
-					href={item.link}
-					target="_blank"
-					style={`--animation-pos:${index + 1};`}
-				>
-					<i class={item.icon} />
-				</a>
-			))
-		}
+		{data.map((item, index) => (
+			<a
+				title={item.title}
+				href={item.link}
+				target="_blank"
+				style={`--animation-pos:${index + 1};`}
+			>
+				<i class={item.icon} />
+			</a>
+		))}
 		<div class="menu" style="--animation-pos:5;">
 			<i class="fa-solid fa-bars"></i>
 		</div>
@@ -81,7 +79,9 @@ const data = [
 	.contact i {
 		padding: 40% 20%;
 		font-size: 2.2vw;
-		transition: transform 0.3s ease-in, color 0.2s ease-in;
+		transition:
+			transform 0.3s ease-in,
+			color 0.2s ease-in;
 	}
 
 	.contact a {
@@ -126,7 +126,9 @@ const data = [
 
 		.contact i {
 			font-size: 4vh;
-			transition: transform 0.3s ease-in, color 0.2s ease-in;
+			transition:
+				transform 0.3s ease-in,
+				color 0.2s ease-in;
 		}
 
 		.contact a {
@@ -139,7 +141,9 @@ const data = [
 			text-decoration: none;
 			color: white;
 			transform: translateY(10vh);
-			transition: transform 0.3s ease-in, color 0.2s ease-in;
+			transition:
+				transform 0.3s ease-in,
+				color 0.2s ease-in;
 			animation: 1s ease-in 1 slide forwards;
 			animation-delay: calc(var(--animation-pos) * 100ms);
 		}

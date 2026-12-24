@@ -12,17 +12,16 @@ const { id, description } = Astro.props;
 <div class="collapsible-container">
 	<div class="desc-wrapper" id={id}>
 		<ul class="description-list">
-			{
-				description.map((item) => (
-					<li set:html={marked.parseInline(item)} />
-				))
-			}
+			{description.map((item) => (
+				<li set:html={marked.parseInline(item)} />
+			))}
 		</ul>
 	</div>
 	<button
 		class="desc-toggle"
 		data-desc-target={id}
 		aria-label="Toggle description"
+		aria-expanded="false"
 		style="display:none"
 	>
 		Read more <i class="fas fa-chevron-down toggle-icon"></i>
@@ -37,7 +36,8 @@ const { id, description } = Astro.props;
 	.desc-wrapper {
 		position: relative;
 		overflow: hidden;
-		transition: max-height 0.4s ease;
+		block-size: auto;
+		transition: block-size 0.4s ease;
 	}
 
 	.desc-wrapper.is-overflowing::after {
@@ -62,7 +62,26 @@ const { id, description } = Astro.props;
 	}
 
 	.desc-wrapper.is-overflowing.collapsed {
-		max-height: 8.5em;
+		block-size: 6em;
+	}
+
+	@supports not (interpolate-size: allow-keywords) {
+		.desc-wrapper {
+			transition: max-height 0.4s ease;
+		}
+
+		.desc-wrapper.is-overflowing.collapsed {
+			block-size: auto;
+			max-height: 6em;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.desc-wrapper,
+		.desc-wrapper.is-overflowing::after,
+		.toggle-icon {
+			transition: none;
+		}
 	}
 
 	.desc-wrapper.is-overflowing.collapsed::after {
@@ -109,56 +128,78 @@ const { id, description } = Astro.props;
 <script>
 	import { $cardStates, toggleCard } from "../../store/uiStore";
 
-	const wrappers = document.querySelectorAll<HTMLElement>(".desc-wrapper");
-	wrappers.forEach((wrapper) => {
-		if (wrapper.hasAttribute("data-bound")) return;
-		wrapper.setAttribute("data-bound", "true");
+	const unsubscribers: Array<() => void> = [];
 
-		const ul = wrapper.querySelector("ul");
-		if (!ul) return;
+	function initCollapsibleDescriptions() {
+		const wrappers =
+			document.querySelectorAll<HTMLElement>(".desc-wrapper");
+		wrappers.forEach((wrapper) => {
+			if (wrapper.hasAttribute("data-bound")) return;
+			wrapper.setAttribute("data-bound", "true");
 
-		// Apply classes to enforce the CSS max-height, allowing us to accurately measure overflow
-		wrapper.classList.add("is-overflowing", "collapsed");
+			const ul = wrapper.querySelector("ul");
+			if (!ul) return;
 
-		requestAnimationFrame(() => {
-			if (wrapper.scrollHeight > wrapper.clientHeight) {
-				const btn =
-					wrapper.nextElementSibling as HTMLButtonElement | null;
-				if (btn?.classList.contains("desc-toggle")) {
-					btn.style.display = "flex";
+			wrapper.classList.add("is-overflowing", "collapsed");
 
-					const id = btn.getAttribute("data-desc-target");
-					if (!id) return;
+			requestAnimationFrame(() => {
+				if (wrapper.scrollHeight > wrapper.clientHeight) {
+					const btn =
+						wrapper.nextElementSibling as HTMLButtonElement | null;
+					if (btn?.classList.contains("desc-toggle")) {
+						btn.style.display = "flex";
 
-					btn.addEventListener("click", () => {
-						toggleCard(id);
-					});
+						const id = btn.getAttribute("data-desc-target");
+						if (!id) return;
 
-					$cardStates.subscribe((states) => {
-						const expanded = states[id] || false;
-						if (expanded) {
-							wrapper.classList.remove("collapsed");
-							wrapper.style.maxHeight = ul.scrollHeight + "px";
-							btn.firstChild!.textContent = "Show less ";
-							const icon = btn.querySelector(
-								".toggle-icon"
-							) as HTMLElement;
-							if (icon) icon.style.transform = "rotate(180deg)";
-						} else {
-							wrapper.classList.add("collapsed");
-							wrapper.style.maxHeight = "";
-							btn.firstChild!.textContent = "Read more ";
-							const icon = btn.querySelector(
-								".toggle-icon"
-							) as HTMLElement;
-							if (icon) icon.style.transform = "rotate(0deg)";
-						}
-					});
+						btn.addEventListener("click", () => {
+							toggleCard(id);
+						});
+
+						const supportsInterpolateSize = CSS.supports(
+							"interpolate-size",
+							"allow-keywords"
+						);
+
+						const unsub = $cardStates.subscribe((states) => {
+							const expanded = states[id] || false;
+							btn.setAttribute("aria-expanded", String(expanded));
+							if (expanded) {
+								wrapper.classList.remove("collapsed");
+								if (!supportsInterpolateSize) {
+									wrapper.style.maxHeight =
+										ul.scrollHeight + "px";
+								}
+								btn.firstChild!.textContent = "Show less ";
+								const icon = btn.querySelector(
+									".toggle-icon"
+								) as HTMLElement;
+								if (icon)
+									icon.style.transform = "rotate(180deg)";
+							} else {
+								wrapper.classList.add("collapsed");
+								if (!supportsInterpolateSize) {
+									wrapper.style.maxHeight = "";
+								}
+								btn.firstChild!.textContent = "Read more ";
+								const icon = btn.querySelector(
+									".toggle-icon"
+								) as HTMLElement;
+								if (icon) icon.style.transform = "rotate(0deg)";
+							}
+						});
+						unsubscribers.push(unsub);
+					}
+				} else {
+					wrapper.classList.remove("is-overflowing", "collapsed");
 				}
-			} else {
-				// Revert classes if the text didn't overflow the CSS bounds
-				wrapper.classList.remove("is-overflowing", "collapsed");
-			}
+			});
 		});
+	}
+
+	document.addEventListener("astro:page-load", initCollapsibleDescriptions);
+	document.addEventListener("astro:before-swap", () => {
+		unsubscribers.forEach((unsub) => unsub());
+		unsubscribers.length = 0;
 	});
 </script>

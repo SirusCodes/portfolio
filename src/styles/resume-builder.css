@@ -5,7 +5,7 @@
 	margin: 0 auto;
 	padding: 32px 20px 100px 20px;
 	min-height: 100vh;
-	font-family: 'Poppins', sans-serif;
+	font-family: "Poppins", sans-serif;
 	color: #ffffff;
 }
 
@@ -480,30 +480,32 @@
 }
 
 /* Modal Styles */
-.rb-modal-overlay {
-	position: fixed;
-	inset: 0;
-	background: rgba(0, 0, 0, 0.75);
-	backdrop-filter: blur(6px);
-	-webkit-backdrop-filter: blur(6px);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	z-index: 1000;
-	padding: 20px;
-}
-
-.rb-modal {
+dialog.rb-modal {
 	background: #181818;
 	border: 1px solid rgba(255, 255, 255, 0.15);
 	border-radius: 18px;
-	width: 100%;
+	width: calc(100% - 40px);
 	max-width: 800px;
 	max-height: 88vh;
-	display: flex;
+	margin: auto;
+	padding: 0;
+	color: inherit;
 	flex-direction: column;
 	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
 	overflow: hidden;
+	overscroll-behavior: contain;
+}
+
+dialog.rb-modal[open] {
+	display: flex;
+}
+
+dialog.rb-modal::backdrop {
+	background: rgba(0, 0, 0, 0.75);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	overflow: hidden;
+	overscroll-behavior: contain;
 }
 
 .rb-modal-header {
@@ -544,7 +546,7 @@
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 10px;
 	padding: 16px;
-	font-family: 'SF Mono', Monaco, Consolas, monospace;
+	font-family: "SF Mono", Monaco, Consolas, monospace;
 	font-size: 0.8rem;
 	line-height: 1.5;
 	color: #9ece6a;

@@ -19,7 +19,6 @@ export const MessageCard: FunctionalComponent<MessageCardProps> = ({
 	message,
 	isLastMessage = false
 }) => {
-	// Convert message type to role for display
 	const getRole = () => {
 		const type = message.type as string;
 		if (type === "user" || type === "HumanMessage") {
@@ -28,36 +27,41 @@ export const MessageCard: FunctionalComponent<MessageCardProps> = ({
 		return "assistant";
 	};
 
-	const getDisplayRole = () => {
-		return getRole() === "user" ? "you" : "assistant";
-	};
-
 	const role = getRole();
-	const showStreamingStatus = isLastMessage && role === "assistant" && isStreaming.value;
+	const showStreamingStatus =
+		isLastMessage && role === "assistant" && isStreaming.value;
+	const isWaitingForFirstToken =
+		showStreamingStatus && !message.content?.trim();
 
-	// Render markdown content safely
 	const renderedContent = useMemo(() => {
-		const content = message.content || (showStreamingStatus ? "" : "...");
-		if (!content || content === "...") return content;
+		if (isWaitingForFirstToken) return "";
+		const content = message.content || "...";
+		if (content === "...") return content;
 
 		try {
 			const rawHtml = marked.parse(content) as string;
-			return DOMPurify.sanitize(rawHtml);
+			return DOMPurify.sanitize(rawHtml, {
+				ADD_ATTR: ["target", "rel"]
+			});
 		} catch (error) {
 			console.error("Failed to parse markdown:", error);
 			return content;
 		}
-	}, [message.content, showStreamingStatus]);
+	}, [message.content, isWaitingForFirstToken]);
 
 	return (
-		<div
-			class={`chat-message ${role}`}
-			data-message-id={message.id}
-		>
+		<div class={`chat-message ${role}`} data-message-id={message.id}>
 			<div class="chat-message-role">
-				{getDisplayRole()}
+				{role === "user" ? "you" : "wingman"}
 			</div>
-			{typeof renderedContent === "string" && renderedContent.startsWith("<") ? (
+			{isWaitingForFirstToken ? (
+				<div class="chat-typing" aria-label="Thinking">
+					<span />
+					<span />
+					<span />
+				</div>
+			) : typeof renderedContent === "string" &&
+			  renderedContent.startsWith("<") ? (
 				<div
 					class="chat-message-content markdown-body"
 					dangerouslySetInnerHTML={{ __html: renderedContent }}

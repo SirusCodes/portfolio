@@ -1,0 +1,126 @@
+---
+import BlogLayout from "../../layouts/BlogLayout.astro";
+import BlogHeader from "../../components/blog/BlogHeader.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import { getPublishedPosts } from "../../lib/blog";
+
+const posts = await getPublishedPosts();
+const site = Astro.site!.href.replace(/\/$/, "");
+---
+
+<BlogLayout
+	title="Darshan's Blog"
+	description="I like to solve problems. Mostly work with app and backend technologies."
+	ogUrl={`${site}/blog/`}
+	keywords="Darshan Rander, Blog, Tech, Diary, Flutter, Dart, Go, Kubernetes"
+>
+	<BlogHeader active="all" />
+
+	<section class="blog-hero">
+		<h1>Hi there 👋, I'm Darshan</h1>
+		<p>
+			I like to solve problems. Mostly work with app and backend
+			technologies.
+		</p>
+	</section>
+
+	<div class="blog-controls">
+		<input
+			id="blog-search"
+			class="blog-search-input"
+			type="search"
+			placeholder="Search posts by title, topic, or tag..."
+			aria-label="Search blog posts"
+		/>
+		<div
+			class="blog-filter-pills"
+			role="group"
+			aria-label="Filter by category"
+		>
+			<button
+				class="blog-filter-btn active"
+				data-filter="all"
+				type="button"
+			>
+				All ({posts.length})
+			</button>
+			<button class="blog-filter-btn" data-filter="tech" type="button">
+				Tech ({posts.filter((p) => p.id.startsWith("tech/")).length})
+			</button>
+			<button class="blog-filter-btn" data-filter="diary" type="button">
+				Diary ({posts.filter((p) => p.id.startsWith("diary/")).length})
+			</button>
+		</div>
+	</div>
+
+	<div id="blog-grid" class="blog-grid">
+		{posts.map((post) => (
+			<PostCard post={post} />
+		))}
+	</div>
+	<p
+		id="blog-empty"
+		style="display: none; text-align: center; color: rgba(255,255,255,0.65); padding: 40px 0;"
+	>
+		No posts matched your search.
+	</p>
+</BlogLayout>
+
+<script>
+	document.addEventListener("astro:page-load", () => {
+		const searchInput = document.getElementById(
+			"blog-search"
+		) as HTMLInputElement | null;
+		if (!searchInput || searchInput.hasAttribute("data-blog-bound")) return;
+		searchInput.setAttribute("data-blog-bound", "true");
+
+		const filterBtns =
+			document.querySelectorAll<HTMLButtonElement>(".blog-filter-btn");
+		const cards = document.querySelectorAll<HTMLAnchorElement>(
+			"#blog-grid .blog-card"
+		);
+		const emptyMsg = document.getElementById("blog-empty");
+
+		let currentFilter = "all";
+
+		const params = new URLSearchParams(window.location.search);
+		const initialCat = params.get("category");
+		if (initialCat === "tech" || initialCat === "diary") {
+			currentFilter = initialCat;
+			filterBtns.forEach((b) => {
+				b.classList.toggle("active", b.dataset.filter === initialCat);
+			});
+		}
+
+		function applyFilters() {
+			const query = (searchInput?.value ?? "").trim().toLowerCase();
+			let visible = 0;
+			cards.forEach((card) => {
+				const cat = card.dataset.category ?? "";
+				const text = card.dataset.search ?? "";
+				const matchesCat =
+					currentFilter === "all" || cat === currentFilter;
+				const matchesQuery = !query || text.includes(query);
+				const show = matchesCat && matchesQuery;
+				card.style.display = show ? "" : "none";
+				if (show) visible++;
+			});
+			if (emptyMsg) {
+				emptyMsg.style.display = visible === 0 ? "block" : "none";
+			}
+		}
+
+		searchInput.addEventListener("input", applyFilters);
+
+		filterBtns.forEach((btn) => {
+			btn.addEventListener("click", () => {
+				filterBtns.forEach((b) => b.classList.remove("active"));
+				btn.classList.add("active");
+				currentFilter = btn.dataset.filter ?? "all";
+				applyFilters();
+			});
+		});
+
+		applyFilters();
+	});
+</script>

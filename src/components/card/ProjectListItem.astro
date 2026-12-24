@@ -31,7 +31,9 @@ const itemId = `proj-${name.replace(/\s+/g, "-").toLowerCase()}`;
 	<CardLinks links={links} />
 
 	<div class="card-tags">
-		{tags.map((tag) => <span class="card-tag">{tag}</span>)}
+		{tags.map((tag) => (
+			<span class="card-tag">{tag}</span>
+		))}
 	</div>
 
 	<CollapsibleDescription id={itemId} description={description} />

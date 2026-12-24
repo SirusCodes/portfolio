@@ -44,7 +44,8 @@ export const LineItem: FunctionalComponent<LineItemProps> = ({
 	useEffect(() => {
 		if (isEditing && textareaRef.current) {
 			textareaRef.current.focus();
-			textareaRef.current.selectionStart = textareaRef.current.value.length;
+			textareaRef.current.selectionStart =
+				textareaRef.current.value.length;
 			textareaRef.current.selectionEnd = textareaRef.current.value.length;
 		}
 	}, [isEditing]);
@@ -76,7 +77,11 @@ export const LineItem: FunctionalComponent<LineItemProps> = ({
 	const renderFormattedText = (raw: string) => {
 		const parts = raw.split(/(\*\*.*?\*\*)/g);
 		return parts.map((part, i) => {
-			if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
+			if (
+				part.startsWith("**") &&
+				part.endsWith("**") &&
+				part.length >= 4
+			) {
 				return <strong key={i}>{part.slice(2, -2)}</strong>;
 			}
 			return part;
@@ -98,20 +103,39 @@ export const LineItem: FunctionalComponent<LineItemProps> = ({
 				class="rb-line-checkbox"
 				checked={line.selected}
 				onChange={() => onToggle(line.id)}
-				title={line.selected ? "Unselect this bullet" : "Select this bullet"}
+				title={
+					line.selected
+						? "Unselect this bullet"
+						: "Select this bullet"
+				}
 			/>
 
 			{isEditing ? (
-				<div style={{ flex: 1, display: "flex", flexDirection: "column", gap: "6px" }}>
+				<div
+					style={{
+						flex: 1,
+						display: "flex",
+						flexDirection: "column",
+						gap: "6px"
+					}}
+				>
 					<textarea
 						ref={textareaRef}
 						class="rb-line-edit-input"
 						value={editText}
-						onInput={(e) => setEditText((e.target as HTMLTextAreaElement).value)}
+						onInput={(e) =>
+							setEditText((e.target as HTMLTextAreaElement).value)
+						}
 						onKeyDown={handleKeyDown as any}
 						rows={2}
 					/>
-					<div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
+					<div
+						style={{
+							display: "flex",
+							gap: "8px",
+							justifyContent: "flex-end"
+						}}
+					>
 						<button
 							type="button"
 							class="rb-btn rb-btn-sm rb-btn-ghost"

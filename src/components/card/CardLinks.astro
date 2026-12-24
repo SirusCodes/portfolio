@@ -11,18 +11,42 @@ const { links } = Astro.props;
 ---
 
 <div class="card-links">
-	{
-		links.map((link, index) => (
+	{links.map((link, index) => {
+		const isInternal = link.href.startsWith("/");
+		const isChatLink = link.href === "/?chat=open";
+		return (
 			<>
 				{link.icon && <i class={link.icon} />}
-				<a href={link.href} target="_blank" rel="noreferrer">
+				<a
+					href={link.href}
+					target={isInternal ? undefined : "_blank"}
+					rel={isInternal ? undefined : "noreferrer"}
+					data-open-chat-link={isChatLink ? "true" : undefined}
+				>
 					{link.text}
 				</a>
 				{index !== links.length - 1 ? " · " : ""}
 			</>
-		))
-	}
+		);
+	})}
 </div>
+
+<script>
+	import { openChat } from "../../store/uiStore";
+
+	document.addEventListener("astro:page-load", () => {
+		document
+			.querySelectorAll<HTMLAnchorElement>("a[data-open-chat-link]")
+			.forEach((link) => {
+				if (link.hasAttribute("data-chat-bound")) return;
+				link.setAttribute("data-chat-bound", "true");
+				link.addEventListener("click", (e) => {
+					e.preventDefault();
+					openChat();
+				});
+			});
+	});
+</script>
 
 <style>
 	.card-links {

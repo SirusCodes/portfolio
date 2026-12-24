@@ -15,7 +15,7 @@
         href: https://github.com/SirusCodes/wingman
         text: GitHub
       - icon: fas fa-comment-alt
-        href: https://darshanrander.com/chat
+        href: /?chat=open
         text: Chat
   description:
       - Engineered a **production RAG chatbot** with LangChain agents, vector search (Chroma), smart caching, and multi-LLM support to answer queries about portfolios and documents with cited sources and real-time streaming

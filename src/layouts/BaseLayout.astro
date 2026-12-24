@@ -1,51 +1,61 @@
 ---
 import "../styles/styles.css";
+import "../styles/chat.css";
+import { ClientRouter } from "astro:transitions";
+import { ChatWidget } from "../components/chat/ChatWidget";
 
-const site = Astro.site!.href;
+interface Props {
+	title?: string;
+	description?: string;
+	ogImage?: string;
+	ogType?: string;
+	ogUrl?: string;
+	keywords?: string;
+	showChat?: boolean;
+}
+
+const site = Astro.site!.href.replace(/\/$/, "");
+const isBeta = Astro.site?.hostname.startsWith("beta.") ?? false;
+const chatApiUrl = import.meta.env.PUBLIC_CHAT_API_URL ?? "";
+const {
+	title = "Darshan Rander",
+	description = "I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies",
+	ogImage = `${site}/images/og-general.png`,
+	ogType = "website",
+	ogUrl = Astro.url.href,
+	keywords = "darshan rander, darshan, backend, speaker, Go, React, Angular, otc, our tech community",
+	showChat = true
+} = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta
-			name="description"
-			content="I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies"
-		/>
+		<meta name="referrer" content="strict-origin-when-cross-origin" />
+		{isBeta && <meta name="robots" content="noindex, nofollow" />}
+		<meta name="description" content={description} />
 
 		<!-- Twitter meta -->
 		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="Darshan Rander (@SirusTweets)" />
+		<meta name="twitter:title" content={title} />
 		<meta name="twitter:site" content="@SirusTweets" />
 		<meta name="twitter:creator" content="@SirusTweets" />
-		<meta
-			name="twitter:description"
-			content="I'm a Software developer from Mumbai. Mostly work with mobile and backend technologies"
-		/>
-		<meta
-			property="twitter:image"
-			content={`${site}/images/og-twitter.png`}
-		/>
+		<meta name="twitter:description" content={description} />
+		<meta property="twitter:image" content={ogImage} />
 
 		<!-- Facebook meta -->
-		<meta
-			name="keywords"
-			content="darshan rander, darshan, backend, speaker, Go, React, Angular, otc, our tech community"
-		/>
+		<meta name="keywords" content={keywords} />
 		<meta name="author" content="Darshan Rander" />
 		<meta property="og:site_name" content="Darshan Rander" />
-		<meta property="og:title" content="Darshan Rander" />
-		<meta property="og:type" content="website" />
-		<meta
-			property="og:description"
-			content="I'm a Software engineer who enjoys solving problems."
-		/>
-		<meta property="og:url" content={site} />
-		<meta property="og:image" content={`${site}/images/og-general.png`} />
+		<meta property="og:title" content={title} />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={ogUrl} />
+		<meta property="og:image" content={ogImage} />
 
-		<title>Darshan Rander</title>
+		<title>{title}</title>
 
 		<!-- Favicon -->
 		<link
@@ -130,23 +140,38 @@ const site = Astro.site!.href;
 		<link
 			rel="stylesheet"
 			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+			integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a"
 			crossorigin="anonymous"
 			referrerpolicy="no-referrer"
 		/>
-		<style>
-			@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap");
-		</style>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+		/>
 		<slot name="head" />
+		<ClientRouter />
 	</head>
 
 	<body>
 		<div class="site">
 			<slot />
-			<div class="background-shapes">
+			<div
+				class="background-shapes"
+				transition:persist="background-shapes"
+			>
 				<div class="rrect rrect1"></div>
 				<div class="rrect rrect2"></div>
 				<div class="rrect rrect3"></div>
 			</div>
 		</div>
+		{showChat && (
+			<ChatWidget
+				client:only="preact"
+				apiUrl={chatApiUrl}
+				transition:persist="wingman-chat"
+			/>
+		)}
 	</body>
 </html>
