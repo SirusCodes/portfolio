@@ -34,7 +34,7 @@ export const isStreaming = signal(false);
 export const currentAction = signal<ActionStatus>(null);
 export const isSidebarOpen = signal(false);
 export const isWidgetOpen = signal(false);
-export const isWidgetExpanded = signal(false);
+export const isWidgetExpanded = signal(true);
 
 // Initialization flag to prevent auto-save before data is loaded
 let isInitialized = false;

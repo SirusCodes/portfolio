@@ -135,7 +135,7 @@ export const buildResume = async () => {
 	return customParser(base);
 };
 
-export const GET: APIRoute = async ({}) => {
+export const GET: APIRoute = async () => {
 	const resume = await buildResume();
 
 	return new Response(resume, {

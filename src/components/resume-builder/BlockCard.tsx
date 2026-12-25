@@ -110,7 +110,7 @@ export const BlockCard: FunctionalComponent<BlockCardProps> = ({
 			class={`rb-block ${block.selected ? "" : "unselected"}`}
 			draggable={!isEditingMeta && !isAddingLine}
 			onDragStart={() => onDragStartBlock?.(index)}
-			onDragOver={(e) => onDragOverBlock?.(e as any, index)}
+			onDragOver={(e) => onDragOverBlock?.(e, index)}
 			onDrop={() => onDropBlock?.(index)}
 		>
 			<div class="rb-block-header">

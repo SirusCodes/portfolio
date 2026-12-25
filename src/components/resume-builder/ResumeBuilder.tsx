@@ -67,7 +67,7 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 
 		const talkBlocks: ResumeBlock[] = (collections.talks || []).map(
 			(talk, idx) => {
-				let formattedDate = "";
+				let formattedDate: string;
 				try {
 					formattedDate = Intl.DateTimeFormat("en-US", {
 						month: "short",
@@ -178,7 +178,9 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 		) {
 			try {
 				localStorage.removeItem(STORAGE_KEY);
-			} catch {}
+			} catch {
+				// Ignore storage errors (e.g. private browsing / disabled storage)
+			}
 			setSections(buildInitialSections());
 			showToast("Reset to portfolio defaults");
 		}
@@ -469,11 +471,12 @@ export const ResumeBuilder: FunctionalComponent<ResumeBuilderProps> = ({
 				"application/pdf"
 			);
 			showToast("PDF generated & downloaded successfully!");
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error("PDF generation error", err);
 			const errMsg =
-				err?.message ||
-				"Failed to compile PDF via online LaTeX service.";
+				err instanceof Error && err.message
+					? err.message
+					: "Failed to compile PDF via online LaTeX service.";
 			setCompileError(errMsg);
 			setIsLatexModalOpen(true);
 			showToast(

@@ -51,7 +51,7 @@ function canTransitionDisplay(): boolean {
 	probe.style.cssText =
 		"transition: display 1s allow-discrete !important; display: block;";
 	document.body.appendChild(probe);
-	getComputedStyle(probe).display;
+	void getComputedStyle(probe).display;
 	probe.style.display = "none";
 	supportsDisplayTransition = getComputedStyle(probe).display === "block";
 	probe.remove();
@@ -319,7 +319,7 @@ export const ChatWidget: FunctionalComponent<ChatWidgetProps> = ({
 				class="chat-dialog"
 				aria-labelledby="wingman-title"
 				data-expanded={expanded ? "true" : "false"}
-				{...({ popover: "manual" } as any)}
+				{...({ popover: "manual" } as Record<string, string>)}
 			>
 				<div class="chat-panel">
 					<ChatHeader

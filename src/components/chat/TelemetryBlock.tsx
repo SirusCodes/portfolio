@@ -42,10 +42,7 @@ const StepTimeline: FunctionalComponent<{
 	return (
 		<ul class="telemetry-timeline" aria-label="Activity timeline">
 			{steps.map((step) => (
-				<li
-					key={step.id}
-					class={`telemetry-step step-${step.action}`}
-				>
+				<li key={step.id} class={`telemetry-step step-${step.action}`}>
 					<div class="step-body">
 						<span class="step-label">{step.label}</span>
 						{step.reason && (

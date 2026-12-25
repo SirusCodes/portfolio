@@ -1,4 +1,4 @@
-import type { ResumeSection, ResumeBlock, ResumeLine } from "./types";
+import type { ResumeSection, ResumeBlock } from "./types";
 
 export const latexEscape = (text: string): string => {
 	return text

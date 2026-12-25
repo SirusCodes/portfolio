@@ -2,8 +2,10 @@ import { file, glob } from "astro/loaders";
 import { defineCollection, z } from "astro:content";
 import yaml from "js-yaml";
 
-const customParser = (content: string): any[] => {
-	const data = yaml.load(content) as any[];
+const customParser = (
+	content: string
+): Array<{ id: number; [key: string]: unknown }> => {
+	const data = yaml.load(content) as Array<Record<string, unknown>>;
 
 	return data.map((item, index) => ({
 		...item,
@@ -77,7 +79,7 @@ const talksAndConferences = defineCollection({
 		event: z.string(),
 		title: z.string(),
 		inResume: z.boolean().optional().default(false),
-		date: z.date({ coerce: true }),
+		date: z.coerce.date(),
 		links: z.array(
 			z.object({
 				href: z.string(),

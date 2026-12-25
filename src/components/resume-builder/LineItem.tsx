@@ -95,7 +95,7 @@ export const LineItem: FunctionalComponent<LineItemProps> = ({
 			class={`rb-line-item ${line.selected ? "" : "unselected"}`}
 			draggable={!isEditing}
 			onDragStart={() => onDragStart?.(index)}
-			onDragOver={(e) => onDragOver?.(e as any, index)}
+			onDragOver={(e) => onDragOver?.(e, index)}
 			onDrop={() => onDrop?.(index)}
 		>
 			<input
@@ -126,7 +126,7 @@ export const LineItem: FunctionalComponent<LineItemProps> = ({
 						onInput={(e) =>
 							setEditText((e.target as HTMLTextAreaElement).value)
 						}
-						onKeyDown={handleKeyDown as any}
+						onKeyDown={handleKeyDown}
 						rows={2}
 					/>
 					<div

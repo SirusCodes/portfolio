@@ -48,7 +48,7 @@ export function getReadingStats(body: string | undefined): {
 		.replace(/```[\s\S]*?```/g, " ")
 		.replace(/`[^`]*`/g, " ")
 		.replace(/<[^>]+>/g, " ")
-		.replace(/[#*_>\[\]()!-]/g, " ");
+		.replace(/[#*_>[\]()!-]/g, " ");
 	const words = plain.trim().split(/\s+/).filter(Boolean);
 	const wordCount = words.length;
 	const readingTimeMinutes = Math.max(1, Math.ceil(wordCount / 200));
