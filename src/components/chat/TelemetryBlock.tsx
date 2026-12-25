@@ -133,7 +133,16 @@ export const TelemetryBlock: FunctionalComponent<TelemetryBlockProps> = ({
 	) as string[];
 	const inputTokens = tokens?.input_tokens ?? 0;
 	const outputTokens = tokens?.output_tokens ?? 0;
+	const cachedInputTokens = tokens?.cached_input_tokens ?? 0;
 	const hasTokens = tokens && (inputTokens > 0 || outputTokens > 0);
+	const cacheHitPct =
+		inputTokens > 0 && cachedInputTokens > 0
+			? Math.round((cachedInputTokens / inputTokens) * 100)
+			: 0;
+	const cachedTooltip =
+		cachedInputTokens > 0
+			? `${cachedInputTokens.toLocaleString()} of ${inputTokens.toLocaleString()} input tokens served from prompt cache (${cacheHitPct}%)`
+			: undefined;
 
 	if (!isCached && toolNames.length === 0 && !hasTokens) {
 		return null;
@@ -156,9 +165,15 @@ export const TelemetryBlock: FunctionalComponent<TelemetryBlockProps> = ({
 				)}
 
 				{hasTokens && (
-					<span class="token-count">
-						{inputTokens.toLocaleString()} in ·{" "}
-						{outputTokens.toLocaleString()} out
+					<span class="token-count" title={cachedTooltip}>
+						{inputTokens.toLocaleString()} in
+						{cachedInputTokens > 0 && (
+							<span class="token-cached">
+								{" "}
+								({cachedInputTokens.toLocaleString()} cached)
+							</span>
+						)}{" "}
+						· {outputTokens.toLocaleString()} out
 					</span>
 				)}
 			</div>

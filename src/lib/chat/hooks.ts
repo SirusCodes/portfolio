@@ -209,15 +209,18 @@ export function useChatStreaming(apiUrl: string) {
 		}
 
 		if (event.action === "generating") {
+			const wasGenerating = currentAction.value === "generating";
 			hasAdvancedBeyondConnectRef.current = true;
 			clearConnectTimer();
 			currentAction.value = "generating";
-			updateLastMessageMetadata({ status: "generating" });
-			appendStepToLastMessage({
-				action: "generating",
-				label: "Generating response...",
-				reason: event.reason || undefined
-			});
+			if (!wasGenerating) {
+				updateLastMessageMetadata({ status: "generating" });
+				appendStepToLastMessage({
+					action: "generating",
+					label: "Generating response...",
+					reason: event.reason || undefined
+				});
+			}
 		}
 	};
 
