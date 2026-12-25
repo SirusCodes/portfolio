@@ -5,7 +5,7 @@
 import type { FunctionalComponent } from "preact";
 import { useMemo } from "preact/hooks";
 import type { Message } from "../../lib/chat/types";
-import { TelemetryBlock } from "./TelemetryBlock";
+import { ActivityMenu, TelemetryBlock } from "./TelemetryBlock";
 import { isStreaming, currentAction } from "../../lib/chat/store";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
@@ -54,14 +54,21 @@ export const MessageCard: FunctionalComponent<MessageCardProps> = ({
 			<div class="chat-message-role">
 				{role === "user" ? "you" : "wingman"}
 			</div>
-			{isWaitingForFirstToken ? (
-				<div class="chat-typing" aria-label="Thinking">
-					<span />
-					<span />
-					<span />
-				</div>
-			) : typeof renderedContent === "string" &&
-			  renderedContent.startsWith("<") ? (
+			{role === "assistant" && (
+				<ActivityMenu
+					steps={message.steps}
+					startedAt={message.started_at}
+					isStreaming={showStreamingStatus}
+					hasContent={Boolean(message.content?.trim())}
+					status={
+						showStreamingStatus
+							? currentAction.value
+							: message.status
+					}
+				/>
+			)}
+			{isWaitingForFirstToken ? null : typeof renderedContent ===
+					"string" && renderedContent.startsWith("<") ? (
 				<div
 					class="chat-message-content markdown-body"
 					dangerouslySetInnerHTML={{ __html: renderedContent }}
@@ -73,9 +80,14 @@ export const MessageCard: FunctionalComponent<MessageCardProps> = ({
 				<TelemetryBlock
 					tokens={message.tokens}
 					isCached={message.is_cached}
-					toolName={message.tool_name}
 					isStreaming={showStreamingStatus}
-					status={currentAction.value}
+					status={
+						showStreamingStatus
+							? currentAction.value
+							: message.status
+					}
+					steps={message.steps}
+					startedAt={message.started_at}
 				/>
 			)}
 		</div>

@@ -3,7 +3,12 @@
  */
 
 import { signal, computed, effect } from "@preact/signals";
-import type { Conversation, Message, ActionStatus } from "./types";
+import type {
+	Conversation,
+	Message,
+	ActionStatus,
+	ActivityStep
+} from "./types";
 import {
 	loadConversations,
 	saveConversations,
@@ -143,21 +148,54 @@ export function addUserMessage(content: string): Message {
 /**
  * Add an assistant message (initially empty for streaming)
  */
-export function addAssistantMessage(): Message {
+export function addAssistantMessage(
+	initial?: Partial<Pick<Message, "status" | "started_at" | "steps">>
+): Message {
 	const conversation = currentConversation.value;
 	if (!conversation) throw new Error("No current conversation");
 
+	const now = Date.now();
 	const message: Message = {
 		id: generateId(),
 		type: "assistant",
 		content: "",
-		timestamp: Date.now()
+		timestamp: now,
+		started_at: initial?.started_at ?? now,
+		status: initial?.status,
+		steps: initial?.steps ?? []
 	};
 
 	const updated = addMessage(conversation, message);
 	conversations.value = new Map(conversations.value).set(updated.id, updated);
 
 	return message;
+}
+
+/**
+ * Append an activity step to the last assistant message
+ */
+export function appendStepToLastMessage(
+	step: Omit<ActivityStep, "id" | "timestamp"> & { timestamp?: number }
+): void {
+	const conversation = currentConversation.value;
+	if (!conversation) return;
+
+	const lastMessage = conversation.messages[conversation.messages.length - 1];
+	if (!lastMessage || lastMessage.type !== "assistant") return;
+
+	const newStep: ActivityStep = {
+		id: generateId(),
+		action: step.action,
+		label: step.label,
+		reason: step.reason,
+		toolName: step.toolName,
+		timestamp: step.timestamp ?? Date.now()
+	};
+
+	const updated = updateLastMessage(conversation, {
+		steps: [...(lastMessage.steps ?? []), newStep]
+	});
+	conversations.value = new Map(conversations.value).set(updated.id, updated);
 }
 
 /**

@@ -10,12 +10,15 @@ import {
 	addUserMessage,
 	addAssistantMessage,
 	appendToLastMessage,
+	appendStepToLastMessage,
 	updateLastMessageMetadata,
 	newConversation,
 	initializeChatStore
 } from "./store";
 import { streamChat } from "./api";
 import type { StreamEvent } from "./types";
+
+const CONNECTING_MIN_DISPLAY_MS = 1000;
 
 /**
  * Hook for detecting mobile viewport
@@ -71,18 +74,64 @@ export function useChatInit() {
  */
 export function useChatStreaming(apiUrl: string) {
 	const abortControllerRef = useRef<AbortController | null>(null);
+	const connectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const connectingStartedAtRef = useRef<number>(0);
+	const hasAdvancedBeyondConnectRef = useRef<boolean>(false);
+	const hasCompletedRef = useRef<boolean>(false);
+
+	const clearConnectTimer = () => {
+		if (connectTimerRef.current !== null) {
+			clearTimeout(connectTimerRef.current);
+			connectTimerRef.current = null;
+		}
+	};
+
+	const transitionToConnected = () => {
+		if (hasAdvancedBeyondConnectRef.current || hasCompletedRef.current) {
+			return;
+		}
+		currentAction.value = "connected";
+		updateLastMessageMetadata({ status: "connected" });
+		appendStepToLastMessage({
+			action: "connected",
+			label: "Talking to wingman...",
+			reason: "Connection established"
+		});
+	};
+
+	const handleConnect = () => {
+		const elapsed = Date.now() - connectingStartedAtRef.current;
+		const remaining = Math.max(0, CONNECTING_MIN_DISPLAY_MS - elapsed);
+
+		clearConnectTimer();
+		if (remaining === 0) {
+			transitionToConnected();
+		} else {
+			connectTimerRef.current = setTimeout(() => {
+				connectTimerRef.current = null;
+				transitionToConnected();
+			}, remaining);
+		}
+	};
+
+	const markComplete = (reason?: string) => {
+		if (hasCompletedRef.current) return;
+		hasCompletedRef.current = true;
+		hasAdvancedBeyondConnectRef.current = true;
+		clearConnectTimer();
+		currentAction.value = "complete";
+		updateLastMessageMetadata({ status: "complete" });
+		appendStepToLastMessage({
+			action: "complete",
+			label: "Done",
+			reason: reason || "Response complete"
+		});
+		isStreaming.value = false;
+	};
 
 	const handleStreamEvent = (event: StreamEvent) => {
 		if (event.type === "AIMessage" && event.content) {
 			appendToLastMessage(event.content);
-		}
-
-		if (event.action) {
-			currentAction.value = event.action;
-			updateLastMessageMetadata({
-				status: event.action,
-				tool_name: event.tool_name
-			});
 		}
 
 		if (event.tokens) {
@@ -93,16 +142,82 @@ export function useChatStreaming(apiUrl: string) {
 		}
 
 		if (event.type === "complete") {
-			currentAction.value = "complete";
-			isStreaming.value = false;
+			markComplete(
+				event.is_cached
+					? "Served from cache"
+					: "Finished generating response"
+			);
+			return;
 		}
 
 		if (event.type === "error") {
+			hasAdvancedBeyondConnectRef.current = true;
+			hasCompletedRef.current = true;
+			clearConnectTimer();
 			currentAction.value = "error";
+			updateLastMessageMetadata({ status: "error" });
+			appendStepToLastMessage({
+				action: "error",
+				label: "Error",
+				reason: event.content || "Something went wrong"
+			});
 			if (event.content) {
 				appendToLastMessage(`\n\n[Error: ${event.content}]`);
 			}
 			isStreaming.value = false;
+			return;
+		}
+
+		if (event.action === "received_prompt") {
+			// Keep "Setting up environment..." / "Talking to wingman..." visible
+			return;
+		}
+
+		if (event.action === "calling_tool") {
+			hasAdvancedBeyondConnectRef.current = true;
+			clearConnectTimer();
+			currentAction.value = "calling_tool";
+			updateLastMessageMetadata({ status: "calling_tool" });
+
+			for (const tc of event.tool_calls ?? []) {
+				appendStepToLastMessage({
+					action: "calling_tool",
+					label: `Calling ${tc.name}`,
+					reason: tc.reason || undefined,
+					toolName: tc.name
+				});
+			}
+			return;
+		}
+
+		if (event.action === "processing") {
+			hasAdvancedBeyondConnectRef.current = true;
+			clearConnectTimer();
+			currentAction.value = "processing";
+			updateLastMessageMetadata({ status: "processing" });
+
+			const toolName = event.tool_calls?.[0]?.name ?? null;
+			appendStepToLastMessage({
+				action: "processing",
+				label: toolName
+					? `Processed ${toolName}`
+					: "Processing results",
+				reason: event.reason || undefined,
+				toolName
+			});
+			return;
+		}
+
+		if (event.action === "generating") {
+			hasAdvancedBeyondConnectRef.current = true;
+			clearConnectTimer();
+			currentAction.value = "generating";
+			updateLastMessageMetadata({ status: "generating" });
+			appendStepToLastMessage({
+				action: "generating",
+				label: "Generating response...",
+				reason: event.reason || undefined
+			});
 		}
 	};
 
@@ -111,11 +226,29 @@ export function useChatStreaming(apiUrl: string) {
 
 		window.umami?.track(`chat_message_${message.substring(0, 30)}`);
 
+		clearConnectTimer();
+		const now = Date.now();
+		connectingStartedAtRef.current = now;
+		hasAdvancedBeyondConnectRef.current = false;
+		hasCompletedRef.current = false;
+
 		// Add user message
 		addUserMessage(message);
 
-		// add assistant message
-		addAssistantMessage();
+		// Add assistant message with initial startup step
+		addAssistantMessage({
+			started_at: now,
+			status: "connecting",
+			steps: [
+				{
+					id: `${now}-connecting`,
+					action: "connecting",
+					label: "Setting up environment...",
+					reason: "Waking up the backend server",
+					timestamp: now
+				}
+			]
+		});
 
 		// Get current thread ID
 		const threadId = currentConversation.value?.id;
@@ -126,33 +259,51 @@ export function useChatStreaming(apiUrl: string) {
 
 		// Start streaming
 		isStreaming.value = true;
-		currentAction.value = "received_prompt";
+		currentAction.value = "connecting";
 
 		try {
 			abortControllerRef.current = await streamChat(
 				apiUrl,
 				{ thread_id: threadId, prompt: message },
 				{
+					onConnect: handleConnect,
 					onEvent: (event: StreamEvent) => {
 						handleStreamEvent(event);
 					},
 					onError: (error: Error) => {
 						console.error("Stream error:", error);
+						hasAdvancedBeyondConnectRef.current = true;
+						hasCompletedRef.current = true;
+						clearConnectTimer();
 						appendToLastMessage(`\n\n[Error: ${error.message}]`);
+						appendStepToLastMessage({
+							action: "error",
+							label: "Error",
+							reason: error.message
+						});
 						currentAction.value = "error";
+						updateLastMessageMetadata({ status: "error" });
 						isStreaming.value = false;
 					},
 					onComplete: () => {
-						currentAction.value = "complete";
-						isStreaming.value = false;
+						markComplete("Response complete");
 						abortControllerRef.current = null;
 					}
 				}
 			);
 		} catch (error) {
 			console.error("Failed to start stream:", error);
+			hasAdvancedBeyondConnectRef.current = true;
+			hasCompletedRef.current = true;
+			clearConnectTimer();
 			appendToLastMessage(`\n\n[Error: Failed to send message]`);
+			appendStepToLastMessage({
+				action: "error",
+				label: "Error",
+				reason: "Failed to send message"
+			});
 			currentAction.value = "error";
+			updateLastMessageMetadata({ status: "error" });
 			isStreaming.value = false;
 		}
 	};
@@ -160,6 +311,7 @@ export function useChatStreaming(apiUrl: string) {
 	// Cleanup on unmount
 	useEffect(() => {
 		return () => {
+			clearConnectTimer();
 			if (abortControllerRef.current) {
 				abortControllerRef.current.abort();
 			}

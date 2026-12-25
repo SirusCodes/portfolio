@@ -11,6 +11,8 @@ export type MessageType =
 	| "error";
 
 export type ActionStatus =
+	| "connecting"
+	| "connected"
 	| "received_prompt"
 	| "calling_tool"
 	| "generating"
@@ -18,6 +20,21 @@ export type ActionStatus =
 	| "complete"
 	| "error"
 	| null;
+
+export interface ToolCallInfo {
+	name: string;
+	args?: Record<string, unknown> | null;
+	reason?: string | null;
+}
+
+export interface ActivityStep {
+	id: string;
+	action: NonNullable<ActionStatus>;
+	label: string;
+	reason?: string;
+	toolName?: string | null;
+	timestamp: number;
+}
 
 export interface TokenInfo {
 	input_tokens: number | null;
@@ -32,7 +49,8 @@ export interface StreamEvent {
 	tokens?: TokenInfo;
 	is_cached?: boolean;
 	action?: ActionStatus;
-	tool_name?: string | null;
+	tool_calls?: ToolCallInfo[] | null;
+	reason?: string | null;
 }
 
 export interface ChatRequest {
@@ -48,7 +66,8 @@ export interface Message {
 	tokens?: TokenInfo;
 	is_cached?: boolean;
 	status?: ActionStatus;
-	tool_name?: string | null;
+	steps?: ActivityStep[];
+	started_at?: number;
 }
 
 export interface Conversation {

@@ -15,6 +15,7 @@ export class ChatAPIError extends Error {
 }
 
 export interface StreamCallbacks {
+	onConnect?: () => void;
 	onEvent?: (event: StreamEvent) => void;
 	onError?: (error: Error) => void;
 	onComplete?: () => void;
@@ -50,6 +51,8 @@ export async function streamChat(
 		if (!response.body) {
 			throw new ChatAPIError("Response body is null");
 		}
+
+		callbacks.onConnect?.();
 
 		const reader = response.body.getReader();
 		const decoder = new TextDecoder();
